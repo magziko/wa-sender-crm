@@ -1,0 +1,1046 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مرسل واتساب</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0f7b6c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--tx:#10201d;--mut:#62736f;--bd:#e0e6e3;--pri:#0f7b6c;--pri2:#0b5f53;--ptx:#fff;--soft:#e7f1ee;--warn:#b7791f;--bad:#c0392b;--ok:#1e8e5a;--blue:#2b6cb0}
+:root[data-theme="dark"]{--bg:#0e1514;--card:#162120;--tx:#e8f0ee;--mut:#8fa29e;--bd:#25342f;--pri:#2fb7a3;--pri2:#2fb7a3;--ptx:#04211c;--soft:#1c2c29;--warn:#e6b450;--bad:#ef7566;--ok:#4cc38a;--blue:#6aa9f0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1514;--card:#162120;--tx:#e8f0ee;--mut:#8fa29e;--bd:#25342f;--pri:#2fb7a3;--pri2:#2fb7a3;--ptx:#04211c;--soft:#1c2c29;--warn:#e6b450;--bad:#ef7566;--ok:#4cc38a;--blue:#6aa9f0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 Tajawal,"Segoe UI",Tahoma,sans-serif;padding-bottom:84px}
+#app{max-width:760px;margin:auto}
+.top{background:linear-gradient(135deg,var(--pri),var(--pri2));color:var(--ptx);padding:calc(14px + env(safe-area-inset-top,0px)) 16px 44px;border-radius:0 0 22px 22px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.top h1{margin:0;font-size:19px}.top small{opacity:.85}
+.gear{background:rgba(255,255,255,.2);border:0;color:inherit;border-radius:12px;padding:6px 10px;font:inherit;font-size:18px;cursor:pointer}
+.wrap{padding:0 14px;margin-top:-30px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px;cursor:pointer}
+.kpi b{font-size:26px;display:block;line-height:1.2}.kpi span{color:var(--mut);font-size:13px}
+.kpi.a{border-inline-start:4px solid var(--pri)}.kpi.b{border-inline-start:4px solid var(--warn)}.kpi.c{border-inline-start:4px solid var(--blue)}.kpi.d{border-inline-start:4px solid var(--ok)}
+h2{font-size:15px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+.bar{height:9px;background:var(--soft);border-radius:9px;overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:var(--pri);border-radius:9px}.bar i.w{background:var(--warn)}.bar i.r{background:var(--bad)}
+.line{display:flex;justify-content:space-between;font-size:13.5px}
+.tag{display:inline-block;font-size:12px;border-radius:20px;padding:1px 10px;background:var(--soft);color:var(--tx);margin-inline-end:4px}
+.tag.lp{background:#e3eefc;color:#1d4e89}.tag.dp{background:#f1e4fb;color:#6b2c91}.tag.lc{background:#e0f5ea;color:#17683f}.tag.dc{background:#fdf0d5;color:#8a5a00}
+:root[data-theme="dark"] .tag.lp{background:#1c2c45;color:#9cc4f5}:root[data-theme="dark"] .tag.dp{background:#2e1e3b;color:#cf9cf0}:root[data-theme="dark"] .tag.lc{background:#14352a;color:#6fd6a1}:root[data-theme="dark"] .tag.dc{background:#3a2f14;color:#e6b450}
+.tag.warn{color:var(--warn);font-weight:700}
+.funnel div{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13.5px}.funnel em{font-style:normal;width:96px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.funnel .bar{flex:1;margin:0;height:13px}.funnel b{width:30px;text-align:end}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:700;font-size:17px;background:var(--pri);color:var(--ptx);text-align:center;cursor:pointer}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn2{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:9px 12px;font:inherit;font-size:14px;cursor:pointer}
+.btn2.p{background:var(--pri);color:var(--ptx);border-color:var(--pri);font-weight:700}.btn2.d{color:var(--bad)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}.row>.fix{flex:0 0 auto;min-width:0}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}.chip{white-space:nowrap;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:20px;padding:5px 13px;font:inherit;font-size:13.5px;cursor:pointer}.chip.on{background:var(--pri);color:var(--ptx);border-color:var(--pri)}
+.msg{background:var(--soft);border-radius:14px;padding:12px;margin:10px 0}
+.msg textarea{background:var(--card)}
+.ph{font-size:24px;font-weight:700;direction:ltr;text-align:start;unicode-bidi:isolate}
+.item{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--bd);cursor:pointer}.item:first-child{border-top:0}
+.av{width:40px;height:40px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:700;color:var(--pri);flex:none}
+.item .m{flex:1;min-width:0}.item .m small{color:var(--mut);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st{font-size:12px;border-radius:8px;padding:2px 8px;background:var(--soft);display:inline-block}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:10px}
+input[type=checkbox]{width:auto}
+textarea{min-height:100px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.nav{position:fixed;bottom:0;inset-inline:0;background:var(--card);border-top:1px solid var(--bd);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+.nav button{flex:1;text-align:center;font:inherit;font-size:11.5px;color:var(--mut);background:none;border:0;cursor:pointer;position:relative}.nav button b{display:block;font-size:20px;line-height:1.3}.nav button.on{color:var(--pri);font-weight:700}
+.nav i{position:absolute;top:0;inset-inline-start:calc(50% + 6px);background:var(--bad);color:#fff;font-style:normal;border-radius:10px;font-size:10.5px;padding:0 6px}
+.note{font-size:12.5px;color:var(--mut)}
+.warnbox{background:#fff4dd;color:#7a4e00;border-radius:12px;padding:10px;font-size:13.5px;margin:8px 0}
+:root[data-theme="dark"] .warnbox{background:#3a2f14;color:#f0cf86}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .warnbox{background:#3a2f14;color:#f0cf86}}
+.okbox{background:var(--soft);border-radius:12px;padding:10px;font-size:13.5px;margin:8px 0}
+.tpl{border-top:1px solid var(--bd);padding:10px 0}.tpl:first-child{border-top:0}
+.q{display:flex;gap:8px;align-items:center;border:1px solid var(--bd);border-radius:12px;padding:8px 10px;margin-bottom:8px;background:var(--bg)}.q span{flex:1;font-size:13.5px;min-width:0;overflow-wrap:anywhere}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.sheet h3{margin:0 0 6px;font-size:17px;display:flex;justify-content:space-between;align-items:center}
+.li{display:flex;gap:8px;align-items:center;border-top:1px solid var(--bd);padding:8px 0}.li>div{flex:1;min-width:0}
+.sw{display:flex;gap:6px;align-items:center}
+details>summary{cursor:pointer;color:var(--pri);font-weight:700;margin:6px 0}
+.toast{position:fixed;bottom:92px;inset-inline:0;margin:auto;width:max-content;max-width:90%;background:var(--tx);color:var(--bg);padding:9px 16px;border-radius:20px;z-index:30;font-size:14px}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="sheet"></div>
+<script src="libphonenumber-mobile.js" onerror="this.remove()"></script>
+<script src="xlsx.mini.min.js" onerror="this.remove()"></script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),today=()=>iso(new Date());
+const cn=c=>{try{return new Intl.DisplayNames(["ar"],{type:"region"}).of(c)}catch(e){return c}};
+const flag=c=>c&&c.length==2?String.fromCodePoint(...[...c.toUpperCase()].map(x=>127397+x.charCodeAt(0))):"🌍";
+const tid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const fmt=n=>Number(n).toLocaleString("ar-EG");
+const KEY_OLD="wa_sender_v1",KEY_LS="wa_crm_v3";
+const KN={lp:"عميل محتمل",lc:"عميل حالي",dp:"موزع محتمل",dc:"موزع حالي"};
+const LT={meeting:"ميتنج",backup:"تثبيت النسخة الاحتياطية",pay:"الدفع",bought:"شراء / اشتراك",support:"دعم فني",inq:"استفسار",call:"مكالمة",wa:"رسالة واتساب",oth:"أخرى"};
+const CC=["EG","SA","BH","AE","KW","QA","OM","JO","LB","MA","DZ","TN","LY","SD","IQ","SY","YE","PS","TR","GB","US","IN","PK","AF","TZ"];
+const LANGS0={ar:"عربية عامة","ar-eg":"عربي مصري","ar-gulf":"عربي خليجي","ar-lev":"عربي شامي","ar-mag":"عربي مغاربي","en-a1":"English A1 (مبتدئ)","en-a2":"English A2 (أساسي)","en-b1":"English B1 (متوسط)","en-b2":"English B2 (جيد)","en-c1":"English C1 (متقدم)","en-c2":"English C2 (إتقان)"};
+const LM={ur:"en-b1",hi:"en-b1",ps:"en-b1",prs:"en-b1",sw:"en-b1",en:"en-b2","en-formal":"en-c1","en-simple":"en-a2"};
+const LV=["a1","a2","b1","b2","c1","c2"],lvOf=k=>{const m=/^en-([abc][12])$/.exec(k||"");return m?LV.indexOf(m[1]):-1};
+const LANGS={};
+const lgName=k=>LANGS[k]||k||"";
+const DEFL={EG:"ar-eg",SA:"ar-gulf",BH:"ar-gulf",AE:"ar-gulf",KW:"ar-gulf",QA:"ar-gulf",OM:"ar-gulf",LB:"ar-lev",JO:"ar-lev",SY:"ar-lev",PS:"ar-lev",DZ:"ar-mag",MA:"ar-mag",TN:"ar-mag",LY:"ar-mag",SD:"ar",IQ:"ar",YE:"ar",IN:"en-b1",PK:"en-b1",AF:"en-b1",TZ:"en-b1",TR:"en-b1",GB:"en-b2",US:"en-b2"};
+const GN0={a:"مسار التواصل",b:"اهتمام وتفاوض",c:"إتمام الصفقة",d:"ما بعد البيع والتجديد",e:"خسارة",f:"جهة غير صالحة أو تحويل"};
+const GN={};
+function syncGN(){Object.keys(GN).forEach(k=>delete GN[k]);(S.set.grp||[]).forEach(g=>{GN[g.k]=g.n})}
+function syncLG(){Object.keys(LANGS).forEach(k=>delete LANGS[k]);Object.entries(S.set.lg||{}).forEach(([k,v])=>{LANGS[k]=v})}
+// k, name, group, reply, positive, closed(no follow-ups)
+const DEF_ST=[
+["new","جديد","a",0,0,0],["sent","ترحيب أُرسل","a",0,0,0],["fu2","متابعة ٢","a",0,0,0],["fu3","متابعة ٣","a",0,0,0],["later","متابعة لاحقًا","a",0,0,0],["noreply","لا رد","a",0,0,0],
+["inq","استفسار","b",1,1,0],["interested","مهتم","b",1,1,0],["demo","تجربة / عرض توضيحي","b",1,1,0],["meeting","ميتنج","b",1,1,0],["quote","عرض سعر أُرسل","b",1,1,0],["nego","تفاوض","b",1,1,0],["wait","بانتظار القرار","b",1,1,0],
+["pay","الدفع","c",1,1,0],["backup","تثبيت النسخة الاحتياطية","c",1,1,0],["bought","شراء / اشتراك","c",1,1,0],
+["support","دعم فني","d",1,1,0],["renew","تجديد الاشتراك قريبًا","d",1,1,0],["norenew","لن يجدد الاشتراك","d",1,0,1],["noact","لن يفعّل الاشتراك","d",1,0,1],["left","ترك البرنامج","d",1,0,1],
+["no","غير مهتم","e",1,0,1],["lost","خسارة (مع السبب)","e",1,0,1],
+["referral","طلب التواصل مع شخص آخر","f",1,0,0],["wrong","رقم خاطئ","f",0,0,1],["undeliv","لم تصل الرسائل","f",0,0,1],["nowa","لا يوجد واتساب","f",0,0,1],["dnc","عدم الإرسال","f",0,0,1]
+].map(([k,n,g,r,p,x])=>({k,n,g,r,p,x}));
+const leadLang=l=>{const a=l.lang,b=(S.set.cl||{})[l.c];return a&&LANGS[a]?a:b&&LANGS[b]?b:"ar"};
+const tmatch=(t,l)=>{const tl=t.lang;if(!tl||!LANGS[tl])return true;const L=leadLang(l);if(tl==L)return true;const f=x=>x.split("-")[0];return f(tl)==f(L)&&(tl.indexOf("-")<0||f(tl)=="en")};
+const ldist=(t,l)=>{const L=leadLang(l);if(t.lang==L||!t.lang)return 0;const a=lvOf(t.lang),b=lvOf(L);return a>=0&&b>=0?Math.abs(a-b):1};
+const lgOpts=(cur,ph)=>(ph!=null?`<option value="">${ph}</option>`:"")+Object.entries(LANGS).filter(([k])=>!lgOff(k)||k==cur).map(([k,v])=>`<option value="${k}" ${k==cur?"selected":""}>${v}</option>`).join("");
+const REASON={lost:"سبب الخسارة (اختياري)",norenew:"سبب عدم التجديد (اختياري)",noact:"سبب عدم التفعيل (اختياري)",left:"سبب ترك البرنامج (اختياري)",referral:"اسم أو رقم الشخص المحوَّل إليه (اختياري)",no:"سبب عدم الاهتمام (اختياري)"};
+const ADV={new:"sent",sent:"fu2",later:"fu2",noreply:"fu3",fu2:"fu3"};
+let S={leads:[],templates:[],set:{}};
+let ui={tab:"home",sheet:null,sq:"",sc:"",skip:[],focus:"",draft:"",dk:"",regen:0,qtSel:null,note:"",out:"",more:100,CT:"",inst:null};
+// ---------- stages
+const STG=()=>S.set.stages,sf=k=>STG().find(x=>x.k==k)||{k,n:(S.set.sdn||{})[k]||k,g:"a",r:0,p:0,x:0},sn=k=>sf(k).n;
+const stOpts=(cur,ph)=>(ph!=null?`<option value="">${ph}</option>`:"")+Object.keys(GN).filter(g=>!grpOff(g)||(sf(cur).g==g)).map(g=>`<optgroup label="${GN[g]}">${STG().filter(x=>x.g==g&&(!x.off||x.k==cur)).map(x=>`<option value="${x.k}" ${x.k==cur?"selected":""}>${esc(x.n)}</option>`).join("")}</optgroup>`).join("");
+const so=(a,items,cur,ph)=>`<select ${a}>${ph!=null?`<option value="">${ph}</option>`:""}${items.map(([k,v])=>`<option value="${esc(k)}" ${k==cur?"selected":""}>${esc(v)}</option>`).join("")}</select>`;
+const pgOff=n=>(S.set.pgoff||[]).includes(n),lgOff=k=>!!(S.set.lgoff||{})[k];
+const KO=()=>Object.entries(KN),PGall=()=>S.set.progs||[],PG=()=>PGall().filter(x=>!pgOff(x)),PO=()=>PG().map(x=>[x,x]);
+const grpOff=k=>{const g=(S.set.grp||[]).find(x=>x.k==k);return!!(g&&g.off)};
+const curLn=()=>{const a=S.set.lines;let x=a[S.set.ol||0];if(!x||x.off)x=a.find(y=>!y.off)||a[0];return x||{}};
+const lnOn=()=>S.set.lines.map((x,i)=>[x,i]).filter(([x])=>!x.off);
+const offCls=x=>x&&x.off?' style="opacity:.5"':"";
+const togBtn=(t,i,off)=>`<button class="btn2 fix" data-act="tog" data-t="${t}" data-i="${esc(i)}" aria-label="${off?"تفعيل":"تعطيل"}">${off?"تفعيل":"تعطيل"}</button>`;
+const addM=(s,m)=>{const d=new Date(s+"T12:00:00"),dd=d.getDate();d.setMonth(d.getMonth()+m);if(d.getDate()<dd)d.setDate(0);return iso(d)};
+const dDiff=(a,b)=>Math.round((new Date(a+"T12:00:00")-new Date(b+"T12:00:00"))/864e5);
+const subDue=()=>S.leads.filter(l=>l.sb&&dDiff(l.sb,today())<=14&&!blk(l.p)).sort((a,b)=>a.sb.localeCompare(b.sb));
+const trDue=()=>S.leads.filter(l=>l.te&&dDiff(l.te,today())<=3&&!blk(l.p)).sort((a,b)=>a.te.localeCompare(b.te));
+const lastC=l=>{let m=l.l||"";(l.h||[]).forEach(h=>{if(h.t!="note"&&h.d>m)m=h.d});return m};
+const IDLE_BAD=["wrong","undeliv","nowa","dnc"];
+function idleList(days,custOnly){const t=today();return S.leads.filter(l=>{if(blk(l.p)||IDLE_BAD.includes(l.s))return false;if(custOnly&&l.k!="lc"&&l.k!="dc")return false;const d=lastC(l);return d&&dDiff(t,d)>=days}).sort((a,b)=>lastC(a).localeCompare(lastC(b)))}
+function closeSum(d){const t=today(),by={},oth={};let n=0;const u=new Set();
+ S.leads.forEach(l=>(l.h||[]).forEach(h=>{if(h.d!=d)return;if(h.t=="wa"){n++;u.add(l.p);const k=h.ln||"—";by[k]=(by[k]||0)+1}else if(h.t!="note"){oth[h.t]=(oth[h.t]||0)+1}}));
+ return{n,u:u.size,by,oth,fu:S.leads.filter(l=>l.f==dAdd(d,1)&&!sf(l.s).x&&!blk(l.p)).length,over:d==t?dueList().length:null,sub:S.leads.filter(l=>l.sb&&l.sb>=d&&dDiff(l.sb,d)<=7&&!blk(l.p)).length,tr:S.leads.filter(l=>l.te&&l.te>=d&&dDiff(l.te,d)<=3&&!blk(l.p)).length}}
+function closeTxt(d){const s=closeSum(d);let x="تقفيل اليوم "+d+"\nرسائل واتساب أُرسلت: "+s.n+" (لـ "+s.u+" جهة)";Object.entries(s.by).forEach(([k,v])=>x+="\n  - "+k+": "+v);
+ Object.entries(s.oth).forEach(([k,v])=>x+="\n"+(LT[k]||k)+": "+v);x+="\nمتابعات الغد: "+s.fu;if(s.over!=null)x+="\nمتابعات مستحقة الآن: "+s.over;x+="\nاشتراكات تنتهي خلال ٧ أيام: "+s.sub+"\nتجارب تنتهي خلال ٣ أيام: "+s.tr;return x}
+
+const ttl=l=>l.n?esc(l.n):`<bdi dir="ltr">+${esc(l.p)}</bdi>`;
+const blk=p=>S.set.bl.includes(p);
+const tgN=k=>((S.set.tags||[]).find(t=>t.k==k)||{}).n||"";
+const isOver=l=>l.f&&l.f<today()&&!sf(l.s).x&&!blk(l.p);
+const dueList=()=>S.leads.filter(isFu).sort((a,b)=>a.f.localeCompare(b.f));
+const isFu=l=>l.f&&l.f<=today()&&!sf(l.s).x&&!blk(l.p);
+// ---------- storage (IndexedDB, localStorage fallback)
+const DB={db:null,mode:"idb",
+ open(){return new Promise(res=>{try{const r=indexedDB.open("wa_crm",1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore("leads",{keyPath:"p"});d.createObjectStore("templates",{keyPath:"id"});d.createObjectStore("kv",{keyPath:"k"})};r.onsuccess=()=>{DB.db=r.result;res(true)};r.onerror=()=>{DB.mode="ls";res(false)}}catch(e){DB.mode="ls";res(false)}})},
+ getAll(st){return new Promise((res,rej)=>{const q=DB.db.transaction(st).objectStore(st).getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
+ async load(){if(DB.mode=="ls"){try{const r=localStorage.getItem(KEY_LS);return r?JSON.parse(r):null}catch(e){return null}}
+  const [leads,templates,kv]=await Promise.all([DB.getAll("leads"),DB.getAll("templates"),DB.getAll("kv")]);const set=(kv.find(x=>x.k=="set")||{}).v;
+  return set||leads.length||templates.length?{leads,templates,set:set||{}}:null},
+ write(){if(DB.mode=="ls"){try{localStorage.setItem(KEY_LS,JSON.stringify(S))}catch(e){}return}
+  const tx=DB.db.transaction(["leads","templates","kv"],"readwrite"),a=tx.objectStore("leads"),b=tx.objectStore("templates"),c=tx.objectStore("kv");
+  a.clear();S.leads.forEach(l=>a.put(l));b.clear();S.templates.forEach(t=>b.put(t));c.put({k:"set",v:S.set})}};
+let DRY=false,_st=null;function save(){if(DRY)return;clearTimeout(_st);_st=setTimeout(()=>{try{DB.write()}catch(e){}SYNC.push()},300)}
+// Sync hook: Supabase sync can be plugged in here later (see supabase-schema.sql). Disabled now.
+const SYNC={enabled:false,async push(){},async pull(){}};
+// ---------- defaults / migration
+function defaults(){const s=S.set;
+ if(!s.cc)s.cc="EG";if(!Array.isArray(s.lines)||!s.lines.length)s.lines=[{n:"مصر",cc:"EG"},{n:"البحرين 1",cc:"BH"},{n:"البحرين 2",cc:"BH"},{n:"السعودية",cc:"SA"}];
+ if(!s.lim)s.lim=40;if(s.gap==null)s.gap=45;if(s.auto==null)s.auto=3;if(!Array.isArray(s.bl))s.bl=[];if(!s.theme)s.theme="auto";
+ if(!Array.isArray(s.progs))s.progs=["Snapos","Pops Restaurant","Pops Restaurant+1","Pops Retail","Menutree","Snapos Retail","Snapos Restaurant","Snapos Laundry","Snapos Other"];
+ if(!Array.isArray(s.sdel))s.sdel=[];if(!s.sdn)s.sdn={};
+ if(!Array.isArray(s.grp))s.grp=Object.entries(GN0).map(([k,n])=>({k,n}));
+ if(!s.lg||typeof s.lg!="object")s.lg={...LANGS0};Object.keys(LM).forEach(k=>{if(s.lg[k])delete s.lg[k]});Object.keys(LANGS0).forEach(k=>{if(!s.lg[k]&&!(s.lgdel||[]).includes(k))s.lg[k]=LANGS0[k]});
+ if(!Array.isArray(s.stages))s.stages=DEF_ST.map(x=>({...x}));
+ else if(!s.stv){DEF_ST.forEach(d=>{if(!s.stages.some(x=>x.k==d.k)&&!s.sdel.includes(d.k))s.stages.push({...d})});s.stv=1}
+ s.stages.forEach(x=>{if(!s.grp.some(g=>g.k==x.g)){s.grp.push({k:x.g,n:GN0[x.g]||"مجموعة"})}});
+ syncGN();syncLG();
+ if(!s.qs)s.qs="new";
+ if(!Array.isArray(s.tags))s.tags=[{k:"t_rest",n:"مطعم"},{k:"t_cafe",n:"كافيه"},{k:"t_super",n:"سوبر ماركت"},{k:"t_pharm",n:"صيدلية"},{k:"t_shop",n:"محل / تجزئة"}];
+ if(!s.tgv2){const X=["وجبات سريعة","مخبز وحلويات","عصائر ومشروبات","مطعم شعبي / كشري","مغسلة ملابس","بقالة","ميني ماركت / هايبر","لحوم ودواجن","خضار وفاكهة","عطارة ومكسرات","عيادة / مركز طبي","مستحضرات تجميل","محل ملابس","أحذية وحقائب","مكتبة وأدوات مكتبية","موبايلات وإكسسوارات","أجهزة كهربائية","قطع غيار سيارات","ورشة / مركز صيانة","مغسلة سيارات","صالون حلاقة / تجميل","جيم / نادي رياضي","ورد وهدايا","ألعاب أطفال","مستلزمات حيوانات","مطبعة / دعاية","أثاث وديكور","مواد بناء وسباكة","مصنع / مخزن جملة"];
+  X.forEach((n,i)=>{if(!s.tags.some(t=>t.n==n))s.tags.push({k:"t_s"+i,n})});s.tgv2=1}
+ if(!Array.isArray(s.ob))s.ob=[{k:"o_data",n:"جمع بيانات النشاط والأصناف"},{k:"o_menu",n:"إدخال الأصناف والأسعار"},{k:"o_inst",n:"تثبيت البرنامج"},{k:"o_train",n:"تدريب العميل"},{k:"o_trial",n:"تشغيل تجريبي"},{k:"o_live",n:"التشغيل الفعلي"},{k:"o_bak",n:"تفعيل النسخ الاحتياطي"},{k:"o_week",n:"متابعة بعد أسبوع من التشغيل"}];
+ if(!s.obd)s.obd=5;
+ if(!s.tpl171){s.tpl171=1;const D=(s.del&&s.del.tp)||[];JSON.parse("[{\"id\": \"t_snap_menu\", \"ti\": \"قائمة الترحيب (سناب بوز / SnapOS)\", \"b\": \"SnapOS\", \"pr\": \"Snapos\", \"g\": \"\", \"st\": \"\", \"lang\": \"\", \"tx\": \"أهلًا بك في سناب بوز 👋\\nكل ما يحتاجه عملك.. في مكان واحد.\\n\\nكيف نقدر نساعدك؟ اكتب رقم طلبك:\\n1️⃣ تجربة مجانية 15 يومًا\\n2️⃣ معرفة المزيد عن النظام\\n3️⃣ الدعم الفني\\n4️⃣ الانضمام كموزع\\n\\nWelcome to SnapOS 👋 Reply with a number: 1 Free 15-day trial · 2 Learn more · 3 Support · 4 Become a distributor\", \"u\": 0}, {\"id\": \"t_posbank_intro\", \"ti\": \"تعريف POSBANK (عربي + English)\", \"b\": \"POSBANK\", \"pr\": \"\", \"g\": \"\", \"st\": \"\", \"lang\": \"\", \"tx\": \"السلام عليكم، معك محمد من POSBANK. 👋\\n\\nهل تبحث عن نظام كاشير ومخزون يشتغل أونلاين وأوفلاين، ويسهل عليك متابعة المبيعات من جوالك؟\\n\\nلو مهتم، أرسل لك نبذة سريعة؟ 📱\\n\\nHello, this is Mohamed from POSBANK. 👋\\n\\nAre you looking for a cloud POS & inventory system that works online/offline and tracks your sales from your phone?\\n\\nWould you like a quick overview? 📱\", \"nv\": 1, \"u\": 0}, {\"id\": \"t_snap_channel\", \"ti\": \"قناة سناب بوز على واتساب (عربي + English)\", \"b\": \"SnapOS\", \"pr\": \"Snapos\", \"g\": \"\", \"st\": \"\", \"lang\": \"\", \"tx\": \"الجديد في سناب بوز صار في مكان واحد 📢\\nشروحات قصيرة بالفيديو، والميزات الجديدة أولًا بأول.\\n\\nتابع قناتنا على واتساب 👇\\n\\n—\\n\\nEverything new in SnapOS, all in one place 📢\\nShort video tutorials, and new features as soon as they launch.\\n\\nFollow our WhatsApp channel 👇\\nhttps://whatsapp.com/channel/0029Vb9VN4Z7DAX0vHtum13M\\n\\nMohamed - Posbank\", \"u\": 0}, {\"id\": \"t_snap_overview\", \"ti\": \"نظرة عامة على SnaPOS (عربي + English)\", \"b\": \"POSBANK\", \"pr\": \"Snapos\", \"g\": \"\", \"st\": \"interested\", \"lang\": \"\", \"tx\": \"السلام عليكم، معك محمد من POSBANK. 👋\\n\\nإليك تفاصيل نظام **SnaPOS** وسهولة إدارته للمبيعات والمخزون من الموبايل والكمبيوتر (أونلاين وأوفلاين):\\n\\n> 📊 **أهم مميزات النظام:**\\n> * **إدارة المبيعات والمخزون:** متابعة حركة الأصناف والمخزون لحظة بلحظة بدقة تامة.\\n> * **العمل أونلاين وأوفلاين:** استمرار البيع بسلاسة حتى لو انقطع الإنترنت، مع مزامنة البيانات تلقائياً لاحقاً.\\n> * **التقارير الشاملة:** متابعة الأرباح وحركة المبيعات من هاتفك المحمول أو الكمبيوتر وأنت في أي مكان.\\n> \\n> \\n\\nيمكنك الاطلاع على شروحات فيديو عملية تفصيلية لكيفية استخدام البرنامج وإضافة المنتجات عبر القناة الرسمية هنا:\\n\\n(https://www.youtube.com/@snaposme)\\n\\nلتحميل التطبيق على جميع المنصات (مايكروسوفت، أبل، جوجل، هواوي):\\n\\n🔗(https://linktr.ee/snaposme)\\n\\nهل يناسبك النظام لطبيعة نشاطك التجاري، أو تحب نحدد موعداً لنعمل معاينة سريعة له؟ 🤝\\n\\n---\\n\\nHello, this is Mohamed from POSBANK. 👋\\n\\nHere is a quick overview of **Snap POS** and how it easily manages sales and inventory via mobile and PC (online and offline):\\n\\n> 📊 **Key System Features:**\\n> * **Sales & Inventory Management:** Track item movement and inventory in real time with high accuracy.\\n> * **Online & Offline Operation:** Continue selling smoothly even if the internet drops, with automatic data syncing later.\\n> * **Comprehensive Reporting:** Monitor profits and sales from your phone or PC from anywhere.\\n> \\n> \\n\\nYou can watch detailed video tutorials on how to use the system and add products via our official channel here:\\n\\n(https://www.youtube.com/@snaposme)\\n\\nTo download the app across all platforms (Microsoft, Apple, Google, Huawei):\\n\\n🔗(https://linktr.ee/snaposme)\\n\\nDoes this fit your business needs, or would you like a quick walkthrough? 🤝\", \"nv\": 1, \"u\": 0}, {\"id\": \"t_snap_packages\", \"ti\": \"باقات الاشتراك في سناب بوز\", \"b\": \"SnapOS\", \"pr\": \"Snapos\", \"g\": \"\", \"st\": \"\", \"lang\": \"\", \"tx\": \"https://eu.wps.com/cms/docs/d/cbOakfxbdLxL8tsu?lg=en-US&sa=601.1074&ps=0&refer=whatsapp_business\\n\\n👇Open in APP:\\nhttps://go.wps.com/e2x3sWu2pwT9\", \"u\": 0}, {\"id\": \"t_dist_snapos_eg\", \"ti\": \"للموزعين: شراكة وتوزيع Snapos في مصر\", \"b\": \"POSBANK\", \"pr\": \"Snapos\", \"g\": \"d\", \"st\": \"\", \"lang\": \"\", \"tx\": \"معك محمد  من شركة بوزبانك لتقنية المعلومات وحلول نقاط البيع.\\n\\nحابّب أعرض عليكم فرصة شراكة وتوزيع لبرنامج Snapos في مصر، وهو نظام متكامل لإدارة المبيعات والمخزون والفروع ومناسب لمختلف الأنشطة.\\n\\nبعد نجاحه في دول الخليج، نعمل حاليًا على التوسع في السوق المصري من خلال موزعين وشركاء في مختلف المحافظات 🇪🇬🤝\\n\\nإذا مهتمين بالشراكة، يسعدني أرسل لكم التفاصيل.\\n\\n—\\n\\nThis is Mohamed from POSBANK Information Technology and POS Solutions.\\n\\nI would like to offer you a partnership and distribution opportunity for the Snapos program in Egypt. It is an integrated system for managing sales, inventory and branches, suitable for a wide range of businesses.\\n\\nAfter its success in the Gulf countries, we are now expanding in the Egyptian market through distributors and partners in the different governorates 🇪🇬🤝\\n\\nIf you are interested in the partnership, I will be happy to send you the details.\", \"nv\": 1, \"u\": 0, \"nt\": \"الترجمة أُضيفت تلقائيًا (ليست من نصّك الأصلي)، راجعها قبل الاعتماد.\"}, {\"id\": \"t_yt_playlist\", \"ti\": \"شروحات Snapos على يوتيوب (Snapos POS Tutorials | شروحات نظام سنابوس)\", \"b\": \"SnapOS\", \"pr\": \"Snapos\", \"g\": \"\", \"st\": \"\", \"lang\": \"\", \"tx\": \"https://youtube.com/playlist?list=PLOlBHS2-sqbU&si=mxFByerizHwOotxZ\", \"u\": 0}, {\"id\": \"t_bank_kfh\", \"ti\": \"بيانات الحساب البنكي (Kuwait Finance House)\", \"b\": \"POSBANK\", \"pr\": \"\", \"g\": \"\", \"st\": \"\", \"lang\": \"\", \"tx\": \"kuwait finance house\\n\\nPOSBANK TECHNOLOGY W.L.L.\\nAccount number: 0010578818002\\nIBAN: BH10AUBB00010578818002\\nSwift code: AUBBBHBM\", \"nv\": 1, \"u\": 0}, {\"id\": \"t_iban_bh\", \"ti\": \"IBAN البحرين\", \"b\": \"POSBANK\", \"pr\": \"\", \"g\": \"\", \"st\": \"\", \"lang\": \"\", \"tx\": \"BH10AUBB00010578818002\", \"nv\": 1, \"u\": 0}, {\"id\": \"t_rating_link\", \"ti\": \"رابط تقييم البرنامج\", \"b\": \"SnapOS\", \"pr\": \"Snapos\", \"g\": \"\", \"st\": \"\", \"lang\": \"\", \"tx\": \"https://www.google.com/search?client=safari&hs=Kqh&sca_esv=29d304aba4c22a93&channel=iphone_bm&sxsrf=ANbL-n6E4M0d9Wk1lmVLKQ41ywyHu0kZMg:1780927419646&q=%D8%AA%D8%B9%D9%84%D9%8A%D9%82%D8%A7%D8%AA+%D8%AD%D9%88%D9%84+snapos&si=AL3DRZEsmMGCryMMFSHJ3StBhOdZ2-6yYkXd_doETEE1OR-qOWQ8qC7OK1WKA34WF0CObL1SkFF6APwGoWsJ2895ib096KW7i3VIAbt0YYIvm5lJj72f28ZteiEJHFxo9qFANAQjuQgwy-8MKnhy5aHiwYGpuiQDAw%3D%3D&sa=X&ved=2ahUKEwj80d_R5_eUAxXLzQIHHWC7BFAQ9qsLegQIHBAG&biw=360&bih=692&dpr=3#ebo=1\", \"nv\": 1, \"u\": 0}, {\"id\": \"t_support_bh\", \"ti\": \"الدعم الفني (البحرين) عربي + English\", \"b\": \"SnapOS\", \"pr\": \"Snapos\", \"g\": \"\", \"st\": \"\", \"lang\": \"\", \"tx\": \"يرجى التواصل مع الدعم الفني:\\n+973 3731 4554\\nPlease contact Technical Support:\\n+973 3731 4554\", \"nv\": 1, \"u\": 0}, {\"id\": \"t_ad_en\", \"ti\": \"Run Your Business Smarter with Snapos (إعلان إنجليزي)\", \"b\": \"SnapOS\", \"pr\": \"Snapos\", \"g\": \"\", \"st\": \"\", \"lang\": \"en-b2\", \"tx\": \"Run Your Business Smarter with Snapos\\n\\nOne smart POS to manage sales & inventory anytime, anywhere.\\nPerfect for Restaurants, Cafés, Retail Stores, Laundries, and Gas Stations.\\n\\n🆓 Try the FREE demo now\\n👉 https://console.snapos.me/dashboard\\n\\n📲 Contact us on WhatsApp\\n👉 https://wa.me/+97338189450\\n🌐 www.snapos.me\\nMohamed Posbank\\n\\n—\\n\\nأدِر عملك بذكاء أكبر مع Snapos\\n\\nنظام نقاط بيع ذكي واحد لإدارة المبيعات والمخزون في أي وقت ومن أي مكان.\\nمثالي للمطاعم والمقاهي ومتاجر التجزئة والمغاسل ومحطات الوقود.\\n\\n🆓 جرّب النسخة التجريبية المجانية الآن\\n👉 https://console.snapos.me/dashboard\\n\\n📲 تواصل معنا عبر واتساب\\n👉 https://wa.me/+97338189450\\n🌐 www.snapos.me\\nMohamed Posbank\", \"nv\": 1, \"u\": 0, \"nt\": \"الترجمة أُضيفت تلقائيًا (ليست من نصّك الأصلي)، راجعها قبل الاعتماد.\"}, {\"id\": \"t_yt_playlist2\", \"ti\": \"شروحات Pops Restaurant على يوتيوب (شرح برنامج بوبس ريستورنت)\", \"b\": \"SnapOS\", \"pr\": \"Pops Restaurant\", \"g\": \"\", \"st\": \"\", \"lang\": \"\", \"tx\": \"https://youtube.com/playlist?list=PLT1aY9Scth4Q&si=ZKWi0Y9ZyCKvPAl3\", \"u\": 0}, {\"id\": \"t_brochure_pops\", \"ti\": \"كتيّب Pops Restaurant (PDF)\", \"b\": \"POSBANK\", \"pr\": \"Pops Restaurant\", \"g\": \"\", \"st\": \"\", \"lang\": \"\", \"tx\": \"https://posbank.me/downloads/brouchers/ztaca%20pops%20restaurant2.pdf\", \"nv\": 1, \"u\": 0}, {\"id\": \"t_business_links\", \"ti\": \"حلول الأعمال في رابط واحد (عربي + English)\", \"b\": \"POSBANK\", \"pr\": \"\", \"g\": \"\", \"st\": \"\", \"lang\": \"\", \"tx\": \"🚀 **كل حلول أعمالك... في رابط واحد!**\\n\\nمن البرامج الذكية إلى الأجهزة المتطورة – جهّزنا لك كل شيء تحتاجه لتطوير وإدارة عملك بسهولة وكفاءة 💼✨\\n📲 تصفّح مجموعتنا الكاملة من الخدمات والمنتجات من هنا:\\n\\n🔗 https://linktr.ee/Ppsbankmiddleeast\\n\\nوإذا كانت تجربتك معنا مميزة (ونتأكد إنها كذلك 😉)، يسعدنا تقييمك على Google – رأيك يهمنا ويصنع فرق كبير!\\n🌟 قيّمنا على https://g.page/r/CagWTXnKBHdjEBM/review\\n\\nنجاحك هو شراكتنا، ووجودك معنا يعني لنا الكثير 💛\\n\\n---------------\\n\\n🚀 **All Your Business Solutions in One Link!**\\n\\nFrom smart software to advanced hardware – we’ve got everything you need to run and grow your business with ease and efficiency 💼✨\\n📲 Explore our full range of products and services here:\\n\\n 🔗 https://linktr.ee/Ppsbankmiddleeast\\n\\nIf you’ve had a great experience with us (and we’re sure you did 😉), we’d truly appreciate your feedback on Google – your opinion means a lot and helps us grow!\\n🌟 Leave a review on Google: https://g.page/r/CagWTXnKBHdjEBM/review\\n\\nYour success is our partnership – thank you for being with us 💛\\n\\nMohamed - Posbank\", \"nv\": 1, \"u\": 0}, {\"id\": \"t_snap_intro_full\", \"ti\": \"تعريف سناب بوز (كامل)\", \"b\": \"POSBANK\", \"pr\": \"Snapos\", \"g\": \"\", \"st\": \"\", \"lang\": \"\", \"tx\": \"السلام عليكم ورحمة الله وبركاته،\\n\\nيسعدنا أن نعرّفكم على Snapos – Smart Cloud POS System، نظام متكامل لإدارة المبيعات والمخزون والتقارير بكفاءة عالية ومن أي مكان وفي أي وقت.\\n\\nيوفّر النظام Full Control مع تحديثات Real-Time ودقة متقدمة في التقارير لدعم اتخاذ القرار وزيادة الربحية.\\n\\nمناسب لقطاعات:\\nRestaurants, Cafes, Supermarkets, Retail Shops, Laundries, Petrol Stations وكافة أنشطة البيع بالتجزئة.\\n\\nKey Benefits:\\n• تقارير دقيقة وتحليل أداء متقدم\\n• يعمل على جميع الأجهزة بدون الحاجة لمعدات خاصة\\n• نظام آمن، سريع، وسهل التطبيق داخل بيئة العمل\\n\\n🆓 يمكنكم تجربة Demo Version المجانية عبر الرابط التالي:\\nhttps://console.snapos.me/dashboard\\n\\nولترتيب Online Demo Presentation أو اجتماع تعريفي مختصر، يسعدنا التنسيق في الوقت المناسب لكم.\\n\\n—\\n\\nMohamed\\nPOSBANK\\n\\n💬 Chat with us:\\nhttp://wa.me/+97338189450\\n\\nhttp://wa.me/+97336882787\\n\\n🌐 Website:\\nwww.snapos.me\\n\\n📸 Instagram:\\nhttps://www.instagram.com/snapos.me/\\n\\n🔗 All Links:\\nlinktr.ee/posbankbh\", \"nv\": 1, \"u\": 0}, {\"id\": \"t_snap_intro_short\", \"ti\": \"تعريف سناب بوز (مختصر)\", \"b\": \"POSBANK\", \"pr\": \"Snapos\", \"g\": \"\", \"st\": \"\", \"lang\": \"\", \"tx\": \"السلام عليكم 🌿\\n\\nاجعل إدارة مبيعاتك ومخزونك أسهل وأسرع مع Snapos – Smart Cloud POS system، مناسب لـ Restaurants, Cafes, Supermarkets, Retail Shops, Laundries, Petrol Stations.\\n\\n✔️ Real-time updates ✔️ تقارير دقيقة ✔️ يعمل على جميع الأجهزة بدون أجهزة خاصة\\n\\n🆓 جرّب Demo Version المجانية الآن:\\nhttps://console.snapos.me/dashboard\\n\\nلترتيب quick demo أو تفعيل تجربة مجانية، يسعدني خدمتك 👌\\n\\nMohamed – POSBANK\\n📞 https://wa.me/+97338189450\", \"nv\": 1, \"u\": 0}, {\"id\": \"t_reseller_services\", \"ti\": \"خدمات الموزعين (عربي + English)\", \"b\": \"POSBANK\", \"pr\": \"\", \"g\": \"d\", \"st\": \"\", \"lang\": \"\", \"tx\": \"عزيزي الموزع لخدمات فصل النسخة٫ إنشاء مفاتيح نسخ جديدة٫التحقق من معلومات المفاتيح ٫ وتفعيل الفاتورة الالكترونية٫ وتمديد مفاتيح الموزعين  \\n\\nالرجاء ذكر الخدمة المرادة وإرسال جميع المعلومات المطلوبة\\n\\n*علما أن العمليات المذكورة أعلاه سيتم تنفيذها خلال 24  ساعة*\\n\\nDear reseller for key release, key creation, reseller key extend,  key information check, and e-invoice services\\n\\nPlease mention the needed service and provide the needed info.\\n\\n*Please note that the requests mentioned above will be processed within 24*\", \"nv\": 1, \"u\": 0}, {\"id\": \"t_key_support\", \"ti\": \"تواصل دعم المفاتيح POSBANK Key Support (عربي + English)\", \"b\": \"POSBANK\", \"pr\": \"\", \"g\": \"\", \"st\": \"\", \"lang\": \"\", \"tx\": \"للتواصل مع دعم المفاتيح (POSBANK Key Support):\\n📞 +973 3633 5759\\n✉️ support@posbank.me\\n🕘 ساعات العمل (بتوقيت البحرين): 09:00 - 15:00 و 19:00 - 00:00\\n\\n—\\n\\nContact POSBANK Key Support:\\n📞 +973 3633 5759\\n✉️ support@posbank.me\\n🕘 Working hours (Bahrain time): 09:00 - 15:00 and 19:00 - 00:00\", \"nv\": 1, \"u\": 0}, {\"id\": \"t_ad_en2\", \"ti\": \"Run Your Business Smarter (v2)\", \"b\": \"SnapOS\", \"pr\": \"Snapos\", \"g\": \"\", \"st\": \"\", \"lang\": \"en-b2\", \"tx\": \"Run Your Business Smarter with Snapos\\n\\nOne smart POS to manage sales & inventory anytime, anywhere.\\nPerfect for Restaurants, Cafés, Retail Stores, Laundries, and Gas Stations.\\n\\n🆓 Try the FREE demo now\\n👉 https://console.snapos.me/dashboard\\n\\n🌐 www.snapos.me\\nMohamed - Posbank\\n\\n—\\n\\nأدِر عملك بذكاء أكبر مع Snapos\\n\\nنظام نقاط بيع ذكي واحد لإدارة المبيعات والمخزون في أي وقت ومن أي مكان.\\nمثالي للمطاعم والمقاهي ومتاجر التجزئة والمغاسل ومحطات الوقود.\\n\\n🆓 جرّب النسخة التجريبية المجانية الآن\\n👉 https://console.snapos.me/dashboard\\n\\n🌐 www.snapos.me\\nMohamed - Posbank\", \"nv\": 1, \"u\": 0, \"nt\": \"الترجمة أُضيفت تلقائيًا (ليست من نصّك الأصلي)، راجعها قبل الاعتماد.\"}, {\"id\": \"t_app_download\", \"ti\": \"روابط تحميل سناب بوز (عربي + English)\", \"b\": \"SnapOS\", \"pr\": \"Snapos\", \"g\": \"\", \"st\": \"\", \"lang\": \"\", \"tx\": \"📢 حمل سناب بوز الآن! 🎉  \\n\\nمتوفر على جميع المنصات لتجربة سلسة واحترافية في إدارة مبيعاتك. 🚀📱💻  \\n\\nابدأ الآن! 🔗\\nmicrosoft:https://apps.microsoft.com/detail/9NJ3GTPLNK63?hl=en-us&gl=BH&ocid=pdpshare\\n\\napple apps:https://apps.apple.com/app/id6448128426\\n\\ngoogle play: https://play.google.com/store/apps/details?id=com.posbankbh.popsenterprise.cloud\\n\\ngallery play:https://appgallery.huawei.com/#/app/C108156765\\n\\nنتمنى لكم تجربة ممتعة ومفيدة، وفي حال وجود أي استفسارات، يمكنكم التواصل معنا مباشرة عبر الرقم: [+97338189450]، وسنكون سعداء بمساعدتكم.\\n\\nكما ويمكنكم متابعة كل جديد عبر حسابنا الخاص في الانستغرام\\nhttps://www.instagram.com/snapos.me/\\n\\nمع أطيب التحيات،\\nقسم الدعم الفني والتسويق\\n\\n📢 Download Snap POS Now! 🎉\\n\\nAvailable on all platforms for a seamless and professional sales management experience. 🚀📱💻\\n\\nStart now! 🔗\\nmicrosoft:https://apps.microsoft.com/detail/9NJ3GTPLNK63?hl=en-us&gl=BH&ocid=pdpshare\\n\\napple apps:https://apps.apple.com/app/id6448128426\\n\\ngoogle play:https://play.google.com/store/apps/details?id=com.posbankbh.popsenterprise.cloud\\n\\ngallery play:https://appgallery.huawei.com/#/app/C108156765\\n\\nWe hope you have a great and productive experience! If you have any questions, feel free to contact us directly at [+97338189450], and we’ll be happy to assist you.\\n\\nYou can also stay updated by following our Instagram account:\\nhttps://www.instagram.com/snapos.me/\\n\\nBest regards,\\nTechnical Support & Marketing Team\\n\\nMohamed - Posbank\", \"nv\": 1, \"u\": 0}, {\"id\": \"t_support_rating\", \"ti\": \"تقييم الدعم الفني\", \"b\": \"SnapOS\", \"pr\": \"Snapos\", \"g\": \"\", \"st\": \"\", \"lang\": \"\", \"tx\": \"شلون تقييم الدعم المقدم من طرفنا\\nhttps://share.google/J9XSK1VLpawzN8slN\\n\\n—\\n\\nHow would you rate the support we provided?\\nhttps://share.google/J9XSK1VLpawzN8slN\\n\\nMohamed - Posbank\", \"nv\": 1, \"u\": 0, \"nt\": \"الترجمة الإنجليزية أُضيفت تلقائيًا (ليست من نصّك الأصلي)، راجعها قبل الاعتماد.\"}, {\"id\": \"t_posbank_support\", \"ti\": \"تواصل دعم Posbank Support (عربي + English)\", \"b\": \"POSBANK\", \"pr\": \"\", \"g\": \"\", \"st\": \"\", \"lang\": \"\", \"tx\": \"للتواصل مع دعم Posbank (Posbank Support):\\n📞 +973 3731 4554\\n✉️ sales@posbank.me\\n🕘 ساعات العمل (بتوقيت البحرين): 08:00 - 22:00\\n\\n—\\n\\nContact Posbank Support:\\n📞 +973 3731 4554\\n✉️ sales@posbank.me\\n🕘 Working hours (Bahrain time): 08:00 - 22:00\", \"nv\": 1, \"u\": 0}]").forEach(t=>{if(!D.includes(t.id)&&!S.templates.some(x=>x.id==t.id||x.tx==t.tx)){t.u=Date.now();S.templates.push(t)}})}
+ if(!s.tpl174){s.tpl174=1;const D=(s.del&&s.del.tp)||[];JSON.parse("[{\"id\": \"t_yt_channel\", \"ti\": \"قناة يوتيوب سناب بوز (الصفحة الرئيسية للشروحات)\", \"b\": \"SnapOS\", \"pr\": \"Snapos\", \"g\": \"\", \"st\": \"\", \"lang\": \"\", \"tx\": \"📢 *تابع قناتنا على يوتيوب وكن خبيرًا في استخدام سناب بوز!*\\n\\nهل تريد إتقان استخدام نظام سناب بوز بسهولة؟ 🤔💡\\nنوفر لك شروحات مفصلة ودروس عملية تساعدك على الاستفادة الكاملة من النظام، سواء كنت تدير مطعمًا، محلًا تجاريًا، أو مغسلة! 🏪🍽️🧼\\n\\n📺 اشترك الآن في قناتنا على يوتيوب ولا تفوّت أي فيديو جديد!\\nhttps://www.youtube.com/@snaposme\\n\\n*📢Follow Our YouTube Channel & Master Snap POS*!\\n\\nWant to become an expert in using Snap POS? 🤔💡\\nWe provide detailed tutorials and step-by-step guides to help you get the most out of the system—whether you run a restaurant, retail store, or laundry business! 🏪🍽️🧼\\n\\n📺 Subscribe to our YouTube channel now and never miss a new video!\\nhttps://www.youtube.com/@snaposme\\n\\nMohamed - Posbank\", \"nv\": 1, \"u\": 0, \"sp\": \"*📢Follow\"}]").forEach(t=>{if(!D.includes(t.id)&&!S.templates.some(x=>x.id==t.id||x.tx==t.tx)){t.u=Date.now();S.templates.push(t)}});["t_key_support","t_posbank_support","t_snap_intro_full","t_snap_intro_short","t_support_bh"].forEach(i=>{const q=S.templates.find(x=>x.id==i);if(q&&q.ord===undefined)q.ord="n"})}
+ if(!s.tpl173){s.tpl173=1;const D=(s.del&&s.del.tp)||[];JSON.parse("[{\"id\": \"g_c_fu1\", \"ti\": \"متابعة ١ للعملاء (عربي + English)\", \"b\": \"POSBANK\", \"pr\": \"Snapos\", \"g\": \"c\", \"st\": \"sent\", \"lang\": \"\", \"tx\": \"السلام عليكم {اسم_العميل}،\\nمعك محمد من POSBANK. أتابع معك بخصوص رسالتي السابقة عن Snapos، نظام نقاط بيع سحابي لإدارة المبيعات والمخزون والتقارير من أي مكان وفي أي وقت.\\n\\nيمكنك تجربة النسخة التجريبية المجانية من هنا:\\nhttps://console.snapos.me/dashboard\\n\\nهل أرسل لك نبذة سريعة، أو نرتب عرضًا تعريفيًا قصيرًا؟ 📱\\n\\n—\\n\\nHello {اسم_العميل},\\nThis is Mohamed from POSBANK. I am following up on my previous message about Snapos, a cloud POS system to manage sales, inventory and reports from anywhere, anytime.\\n\\nYou can try the free demo version here:\\nhttps://console.snapos.me/dashboard\\n\\nWould you like a quick overview, or a short online demo presentation? 📱\\n\\nMohamed - Posbank\", \"nt\": \"قالب مُولَّد بصياغتي من معلومات رسائلك (بدون أسعار أو عروض)؛ راجعه قبل الاعتماد.\", \"u\": 0}, {\"id\": \"g_c_fu2\", \"ti\": \"متابعة ٢ للعملاء (عربي + English)\", \"b\": \"POSBANK\", \"pr\": \"Snapos\", \"g\": \"c\", \"st\": \"fu2\", \"lang\": \"\", \"tx\": \"السلام عليكم {اسم_العميل}،\\nأردت التأكد أن رسالتي وصلتك. يوفّر Snapos تحديثات Real-Time وتقارير دقيقة، ويعمل على جميع الأجهزة بدون الحاجة لمعدات خاصة، ومناسب للمطاعم والكافيهات والسوبرماركت ومحلات التجزئة والمغاسل ومحطات الوقود.\\n\\nإن كان يناسبك، أرسل لك التفاصيل أو نحدد وقتًا لعرض سريع. وإن كان الوقت غير مناسب، أخبرني متى أتواصل معك.\\n\\n—\\n\\nHello {اسم_العميل},\\nI wanted to make sure my message reached you. Snapos gives you real-time updates and accurate reports, works on all devices without special hardware, and suits restaurants, cafes, supermarkets, retail shops, laundries and petrol stations.\\n\\nIf it suits you, I can send the details or we can set a time for a quick demo. If now is not a good time, let me know when I should reach out.\\n\\nMohamed - Posbank\", \"nt\": \"قالب مُولَّد بصياغتي من معلومات رسائلك (بدون أسعار أو عروض)؛ راجعه قبل الاعتماد.\", \"u\": 0}, {\"id\": \"g_c_fu3\", \"ti\": \"متابعة ٣ والأخيرة للعملاء (عربي + English)\", \"b\": \"POSBANK\", \"pr\": \"Snapos\", \"g\": \"c\", \"st\": \"fu3\", \"lang\": \"\", \"tx\": \"السلام عليكم {اسم_العميل}،\\nهذه متابعتي الأخيرة حتى لا أزعجك. إن تغيّر اهتمامك بـ Snapos فالنسخة التجريبية المجانية هنا:\\nhttps://console.snapos.me/dashboard\\n\\nوأنا في خدمتك على واتساب في أي وقت:\\nhttps://wa.me/+97338189450\\n\\nشكرًا لوقتك 🌿\\n\\n—\\n\\nHello {اسم_العميل},\\nThis is my last follow-up so I do not bother you. If your interest in Snapos changes, the free demo version is here:\\nhttps://console.snapos.me/dashboard\\n\\nI am available on WhatsApp any time:\\nhttps://wa.me/+97338189450\\n\\nThank you for your time 🌿\\n\\nMohamed - Posbank\", \"nt\": \"قالب مُولَّد بصياغتي من معلومات رسائلك (بدون أسعار أو عروض)؛ راجعه قبل الاعتماد.\", \"u\": 0}, {\"id\": \"g_d_fu1\", \"ti\": \"متابعة ١ للموزعين (عربي + English)\", \"b\": \"POSBANK\", \"pr\": \"Snapos\", \"g\": \"d\", \"st\": \"sent\", \"lang\": \"\", \"tx\": \"السلام عليكم {اسم_العميل}،\\nمعك محمد من POSBANK. أتابع معك بخصوص رسالتي عن فرصة الشراكة والتوزيع لبرنامج Snapos، وهو نظام متكامل لإدارة المبيعات والمخزون والفروع، ونعمل حاليًا على التوسع فيه من خلال موزعين وشركاء.\\n\\nيسعدني أرسل لكم التفاصيل، أو نحدد وقتًا مناسبًا للحديث. ما رأيكم؟ 🤝\\n\\n—\\n\\nHello {اسم_العميل},\\nThis is Mohamed from POSBANK. I am following up on my message about the partnership and distribution opportunity for Snapos, an integrated system for managing sales, inventory and branches. We are currently expanding it through distributors and partners.\\n\\nI would be happy to send you the details, or we can set a convenient time to talk. What do you think? 🤝\\n\\nMohamed - Posbank\", \"nt\": \"قالب مُولَّد بصياغتي من معلومات رسائلك (بدون أسعار أو عروض)؛ راجعه قبل الاعتماد.\", \"u\": 0}, {\"id\": \"g_d_fu2\", \"ti\": \"متابعة ٢ للموزعين (عربي + English)\", \"b\": \"POSBANK\", \"pr\": \"Snapos\", \"g\": \"d\", \"st\": \"fu2\", \"lang\": \"\", \"tx\": \"السلام عليكم {اسم_العميل}،\\nأردت التأكد أن رسالتي عن شراكة توزيع Snapos وصلتكم. النظام يعمل على جميع الأجهزة بدون معدات خاصة، ويوفّر تحديثات Real-Time وتقارير دقيقة، ومناسب لقطاعات مختلفة مثل المطاعم والكافيهات والسوبرماركت ومحلات التجزئة والمغاسل ومحطات الوقود.\\n\\nلمزيد من المعلومات: www.snapos.me\\n\\nإن كنتم مهتمين، يسعدني أرسل التفاصيل أو نحدد وقتًا للحديث.\\n\\n—\\n\\nHello {اسم_العميل},\\nI wanted to make sure my message about the Snapos distribution partnership reached you. The system works on all devices without special hardware, gives real-time updates and accurate reports, and suits different sectors such as restaurants, cafes, supermarkets, retail shops, laundries and petrol stations.\\n\\nMore information: www.snapos.me\\n\\nIf you are interested, I will be happy to send the details or set a time to talk.\\n\\nMohamed - Posbank\", \"nt\": \"قالب مُولَّد بصياغتي من معلومات رسائلك (بدون أسعار أو عروض)؛ راجعه قبل الاعتماد.\", \"u\": 0}, {\"id\": \"g_d_fu3\", \"ti\": \"متابعة ٣ والأخيرة للموزعين (عربي + English)\", \"b\": \"POSBANK\", \"pr\": \"Snapos\", \"g\": \"d\", \"st\": \"fu3\", \"lang\": \"\", \"tx\": \"السلام عليكم {اسم_العميل}،\\nهذه متابعتي الأخيرة بخصوص شراكة توزيع Snapos حتى لا أزعجكم. إن تغيّر اهتمامكم بالشراكة فأنا في خدمتكم على واتساب في أي وقت:\\nhttps://wa.me/+97338189450\\n\\nشكرًا لوقتكم 🤝\\n\\n—\\n\\nHello {اسم_العميل},\\nThis is my last follow-up about the Snapos distribution partnership, so I do not bother you. If your interest in the partnership changes, I am available on WhatsApp any time:\\nhttps://wa.me/+97338189450\\n\\nThank you for your time 🤝\\n\\nMohamed - Posbank\", \"nt\": \"قالب مُولَّد بصياغتي من معلومات رسائلك (بدون أسعار أو عروض)؛ راجعه قبل الاعتماد.\", \"u\": 0}, {\"id\": \"g_c_demo_invite\", \"ti\": \"دعوة لتجربة Snapos (عربي + English)\", \"b\": \"POSBANK\", \"pr\": \"Snapos\", \"g\": \"c\", \"st\": \"interested\", \"lang\": \"\", \"tx\": \"السلام عليكم {اسم_العميل}،\\nسعدت باهتمامك بـ Snapos. 🌿 يمكنك تجربة النسخة التجريبية المجانية الآن:\\nhttps://console.snapos.me/dashboard\\n\\nولمشاهدة شروحات فيديو عملية على القناة الرسمية:\\nhttps://www.youtube.com/@snaposme\\n\\nولترتيب Online Demo Presentation أو اجتماع تعريفي مختصر، يسعدني التنسيق في الوقت المناسب لك. ما الوقت الأنسب؟\\n\\n—\\n\\nHello {اسم_العميل},\\nThank you for your interest in Snapos. 🌿 You can try the free demo version now:\\nhttps://console.snapos.me/dashboard\\n\\nYou can also watch practical video tutorials on our official channel:\\nhttps://www.youtube.com/@snaposme\\n\\nTo arrange an online demo presentation or a short introductory meeting, I am happy to coordinate a time that suits you. What time works best?\\n\\nMohamed - Posbank\", \"nt\": \"قالب مُولَّد بصياغتي من معلومات رسائلك (بدون أسعار أو عروض)؛ راجعه قبل الاعتماد.\", \"u\": 0}, {\"id\": \"g_c_after_demo\", \"ti\": \"شكر بعد التجربة (عربي + English)\", \"b\": \"POSBANK\", \"pr\": \"Snapos\", \"g\": \"c\", \"st\": \"demo\", \"lang\": \"\", \"tx\": \"السلام عليكم {اسم_العميل}،\\nشكرًا لوقتك واهتمامك بتجربة Snapos. 🙏 إن كان لديك أي سؤال، أو أحببت أن نناقش مدى مناسبة النظام لنشاطك، أنا في خدمتك.\\n\\nهل تحب أن نحدد الخطوة التالية؟ يمكنك مراسلتي مباشرة على واتساب:\\nhttps://wa.me/+97338189450\\n\\n—\\n\\nHello {اسم_العميل},\\nThank you for your time and for trying Snapos. 🙏 If you have any question, or would like to discuss how well the system fits your business, I am at your service.\\n\\nWould you like to agree on the next step? You can message me directly on WhatsApp:\\nhttps://wa.me/+97338189450\\n\\nMohamed - Posbank\", \"nt\": \"قالب مُولَّد بصياغتي من معلومات رسائلك (بدون أسعار أو عروض)؛ راجعه قبل الاعتماد.\", \"u\": 0}, {\"id\": \"g_d_meeting_invite\", \"ti\": \"دعوة الموزع لاجتماع تعريفي (عربي + English)\", \"b\": \"POSBANK\", \"pr\": \"Snapos\", \"g\": \"d\", \"st\": \"interested\", \"lang\": \"\", \"tx\": \"السلام عليكم {اسم_العميل}،\\nسعدت باهتمامكم بشراكة توزيع Snapos. 🤝 لترتيب Online Demo Presentation أو اجتماع تعريفي مختصر، يسعدني التنسيق في الوقت المناسب لكم.\\n\\nيمكنكم أيضًا تجربة النسخة التجريبية المجانية:\\nhttps://console.snapos.me/dashboard\\n\\nما الوقت الأنسب لكم؟\\n\\n—\\n\\nHello {اسم_العميل},\\nThank you for your interest in the Snapos distribution partnership. 🤝 To arrange an online demo presentation or a short introductory meeting, I am happy to coordinate a time that suits you.\\n\\nYou can also try the free demo version:\\nhttps://console.snapos.me/dashboard\\n\\nWhat time works best for you?\\n\\nMohamed - Posbank\", \"nt\": \"قالب مُولَّد بصياغتي من معلومات رسائلك (بدون أسعار أو عروض)؛ راجعه قبل الاعتماد.\", \"u\": 0}, {\"id\": \"g_d_after_meeting\", \"ti\": \"شكر الموزع بعد الاجتماع (عربي + English)\", \"b\": \"POSBANK\", \"pr\": \"Snapos\", \"g\": \"d\", \"st\": \"meeting\", \"lang\": \"\", \"tx\": \"السلام عليكم {اسم_العميل}،\\nشكرًا لوقتكم في الاجتماع. 🙏 يسعدني الإجابة عن أي سؤال حول Snapos وشراكة التوزيع، وإرسال أي تفاصيل إضافية تحتاجونها.\\n\\nللتواصل المباشر على واتساب:\\nhttps://wa.me/+97338189450\\n\\n—\\n\\nHello {اسم_العميل},\\nThank you for your time in the meeting. 🙏 I am happy to answer any question about Snapos and the distribution partnership, and to send any further details you need.\\n\\nTo reach me directly on WhatsApp:\\nhttps://wa.me/+97338189450\\n\\nMohamed - Posbank\", \"nt\": \"قالب مُولَّد بصياغتي من معلومات رسائلك (بدون أسعار أو عروض)؛ راجعه قبل الاعتماد.\", \"u\": 0}, {\"id\": \"g_offer_meeting\", \"ti\": \"عرض اجتماع تعريفي / Online Demo (عربي + English)\", \"b\": \"POSBANK\", \"pr\": \"Snapos\", \"g\": \"\", \"st\": \"\", \"lang\": \"\", \"tx\": \"السلام عليكم {اسم_العميل}،\\nمعك محمد من POSBANK. يسعدني أن أعرض عليك اجتماعًا تعريفيًا مختصرًا أو Online Demo Presentation لنظام Snapos، لنستعرض معًا كيف يناسب نشاطك.\\n\\nما اليوم والوقت الأنسب لك؟\\n\\n—\\n\\nHello {اسم_العميل},\\nThis is Mohamed from POSBANK. I would be happy to offer you a short introductory meeting or an online demo presentation of Snapos, so we can go through how it fits your business.\\n\\nWhich day and time suit you best?\\n\\nMohamed - Posbank\", \"nt\": \"قالب مُولَّد بصياغتي من معلومات رسائلك (بدون أسعار أو عروض)؛ راجعه قبل الاعتماد.\", \"u\": 0}, {\"id\": \"g_offer_tutorials\", \"ti\": \"عرض شروحات الفيديو (عربي + English)\", \"b\": \"POSBANK\", \"pr\": \"Snapos\", \"g\": \"\", \"st\": \"\", \"lang\": \"\", \"tx\": \"السلام عليكم {اسم_العميل}،\\nمعك محمد من POSBANK. جهّزنا شروحات فيديو عملية على يوتيوب يمكنك الاطلاع عليها في أي وقت:\\n\\nشروحات Snapos:\\nhttps://youtube.com/playlist?list=PLOlBHS2-sqbU&si=mxFByerizHwOotxZ\\n\\nشروحات Pops Restaurant:\\nhttps://youtube.com/playlist?list=PLT1aY9Scth4Q&si=ZKWi0Y9ZyCKvPAl3\\n\\nإن أحببت، أرسل لك الشرح المناسب لنشاطك.\\n\\n—\\n\\nHello {اسم_العميل},\\nThis is Mohamed from POSBANK. We have practical video tutorials on YouTube that you can watch any time:\\n\\nSnapos tutorials:\\nhttps://youtube.com/playlist?list=PLOlBHS2-sqbU&si=mxFByerizHwOotxZ\\n\\nPops Restaurant tutorials:\\nhttps://youtube.com/playlist?list=PLT1aY9Scth4Q&si=ZKWi0Y9ZyCKvPAl3\\n\\nIf you like, I can send you the tutorial that fits your business.\\n\\nMohamed - Posbank\", \"nt\": \"قالب مُولَّد بصياغتي من معلومات رسائلك (بدون أسعار أو عروض)؛ راجعه قبل الاعتماد.\", \"u\": 0}, {\"id\": \"g_offer_training\", \"ti\": \"عرض جلسة تدريب (عربي + English)\", \"b\": \"POSBANK\", \"pr\": \"Snapos\", \"g\": \"\", \"st\": \"\", \"lang\": \"\", \"tx\": \"السلام عليكم {اسم_العميل}،\\nمعك محمد من POSBANK. يسعدني أن أعرض عليك ترتيب جلسة تدريب على استخدام Snapos لك ولفريقك.\\n\\nما الوقت الأنسب لك للتنسيق؟\\n\\n—\\n\\nHello {اسم_العميل},\\nThis is Mohamed from POSBANK. I would be happy to arrange a training session on using Snapos for you and your team.\\n\\nWhat time suits you best to coordinate?\\n\\nMohamed - Posbank\", \"nt\": \"قالب مُولَّد بصياغتي من معلومات رسائلك (بدون أسعار أو عروض)؛ راجعه قبل الاعتماد.\", \"u\": 0}]").forEach(t=>{if(!D.includes(t.id)&&!S.templates.some(x=>x.id==t.id)){t.u=Date.now();S.templates.push(t)}});S.templates.forEach(t=>{if(t.id=="t_support_rating"&&t.tx==="شلون تقييم الدعم المقدم من طرفنا\nhttps://share.google/J9XSK1VLpawzN8slN"){t.tx="شلون تقييم الدعم المقدم من طرفنا\nhttps://share.google/J9XSK1VLpawzN8slN\n\n—\n\nHow would you rate the support we provided?\nhttps://share.google/J9XSK1VLpawzN8slN\n\nMohamed - Posbank";t.nt="الترجمة الإنجليزية أُضيفت تلقائيًا (ليست من نصّك الأصلي)، راجعها قبل الاعتماد.";t.u=Date.now()}})}
+ if(!s.tpl172){s.tpl172=1;const R={"t_yt_playlist": {"o": "قائمة تشغيل يوتيوب ١ (PLOlBHS2…)", "n": "شروحات Snapos على يوتيوب (Snapos POS Tutorials | شروحات نظام سنابوس)", "pr": "Snapos"}, "t_yt_playlist2": {"o": "قائمة تشغيل يوتيوب ٢ (PLT1aY9S…)", "n": "شروحات Pops Restaurant على يوتيوب (شرح برنامج بوبس ريستورنت)", "pr": "Pops Restaurant"}};const X={"t_key_support": {"o": "للتواصل مع دعم المفاتيح (POSBANK Key Support):\n📞 +973 3633 5759\n✉️ support@posbank.me\n🕘 ساعات العمل: 09:00 - 15:00 و 19:00 - 00:00\n\n—\n\nContact POSBANK Key Support:\n📞 +973 3633 5759\n✉️ support@posbank.me\n🕘 Working hours: 09:00 - 15:00 and 19:00 - 00:00", "n": "للتواصل مع دعم المفاتيح (POSBANK Key Support):\n📞 +973 3633 5759\n✉️ support@posbank.me\n🕘 ساعات العمل (بتوقيت البحرين): 09:00 - 15:00 و 19:00 - 00:00\n\n—\n\nContact POSBANK Key Support:\n📞 +973 3633 5759\n✉️ support@posbank.me\n🕘 Working hours (Bahrain time): 09:00 - 15:00 and 19:00 - 00:00"}, "t_posbank_support": {"o": "للتواصل مع دعم Posbank (Posbank Support):\n📞 +973 3731 4554\n✉️ sales@posbank.me\n🕘 ساعات العمل: 08:00 - 22:00\n\n—\n\nContact Posbank Support:\n📞 +973 3731 4554\n✉️ sales@posbank.me\n🕘 Working hours: 08:00 - 22:00", "n": "للتواصل مع دعم Posbank (Posbank Support):\n📞 +973 3731 4554\n✉️ sales@posbank.me\n🕘 ساعات العمل (بتوقيت البحرين): 08:00 - 22:00\n\n—\n\nContact Posbank Support:\n📞 +973 3731 4554\n✉️ sales@posbank.me\n🕘 Working hours (Bahrain time): 08:00 - 22:00"}, "t_app_download": {"o": "📢 حمل سناب بوز الآن! 🎉  \n\nمتوفر على جميع المنصات لتجربة سلسة واحترافية في إدارة مبيعاتك. 🚀📱💻  \n\nابدأ الآن! 🔗\nmicrosoft:https://apps.microsoft.com/detail/9NJ3GTPLNK63?hl=en-us&gl=BH&ocid=pdpshare\n\napple apps:https://apps.apple.com/app/id6448128426\n\ngoogle play: https://play.google.com/store/apps/details?id=com.posbankbh.popsenterprise.cloud\n\ngallery play:https://appgallery.huawei.com/#/app/C108156765\n\nنتمنى لكم تجربة ممتعة ومفيدة، وفي حال وجود أي استفسارات، يمكنكم التواصل معنا مباشرة عبر الرقم: [+97338189450]، وسنكون سعداء بمساعدتكم.\n\nكما ويمكنكم متابعة كل جديد عبر حسابنا الخاص في الانستغرام\nhttps://www.instagram.com/snapos.me/\n\nمع أطيب التحيات،\nقسم الدعم الفني والتسويق\n\n📢 Download Snap POS Now! 🎉\n\nAvailable on all platforms for a seamless and professional sales management experience. 🚀📱💻\n\nStart now! 🔗\nmicrosoft:https://apps.microsoft.com/detail/9NJ3GTPLNK63?hl=en-us&gl=BH&ocid=pdpshare\n\napple apps:https://apps.apple.com/app/id6448128426\n\ngoogle play:https://play.google.com/store/apps/details?id=com.posbankbh.popsenterprise.cloud\n\ngallery play:https://appgallery.huawei.com/#/app/C108156765\n\nWe hope you have a great and productive experience! If you have any questions, feel free to contact us directly at [+97338189450], and we’ll be happy to assist you.\n\nYou can also stay updated by following our Instagram account:\nhttps://www.instagram.com/snapos.me/\n\nMohamed - Posbank \n\nBest regards,\nTechnical Support & Marketing Team", "n": "📢 حمل سناب بوز الآن! 🎉  \n\nمتوفر على جميع المنصات لتجربة سلسة واحترافية في إدارة مبيعاتك. 🚀📱💻  \n\nابدأ الآن! 🔗\nmicrosoft:https://apps.microsoft.com/detail/9NJ3GTPLNK63?hl=en-us&gl=BH&ocid=pdpshare\n\napple apps:https://apps.apple.com/app/id6448128426\n\ngoogle play: https://play.google.com/store/apps/details?id=com.posbankbh.popsenterprise.cloud\n\ngallery play:https://appgallery.huawei.com/#/app/C108156765\n\nنتمنى لكم تجربة ممتعة ومفيدة، وفي حال وجود أي استفسارات، يمكنكم التواصل معنا مباشرة عبر الرقم: [+97338189450]، وسنكون سعداء بمساعدتكم.\n\nكما ويمكنكم متابعة كل جديد عبر حسابنا الخاص في الانستغرام\nhttps://www.instagram.com/snapos.me/\n\nمع أطيب التحيات،\nقسم الدعم الفني والتسويق\n\n📢 Download Snap POS Now! 🎉\n\nAvailable on all platforms for a seamless and professional sales management experience. 🚀📱💻\n\nStart now! 🔗\nmicrosoft:https://apps.microsoft.com/detail/9NJ3GTPLNK63?hl=en-us&gl=BH&ocid=pdpshare\n\napple apps:https://apps.apple.com/app/id6448128426\n\ngoogle play:https://play.google.com/store/apps/details?id=com.posbankbh.popsenterprise.cloud\n\ngallery play:https://appgallery.huawei.com/#/app/C108156765\n\nWe hope you have a great and productive experience! If you have any questions, feel free to contact us directly at [+97338189450], and we’ll be happy to assist you.\n\nYou can also stay updated by following our Instagram account:\nhttps://www.instagram.com/snapos.me/\n\nBest regards,\nTechnical Support & Marketing Team\n\nMohamed - Posbank"}, "t_snap_channel": {"o": "الجديد في سناب بوز صار في مكان واحد 📢\nشروحات قصيرة بالفيديو، والميزات الجديدة أولًا بأول.\n\nتابع قناتنا على واتساب 👇\n\n—\n\nEverything new in SnapOS, all in one place 📢\nShort video tutorials, and new features as soon as they launch.\n\nFollow our WhatsApp channel 👇\nhttps://whatsapp.com/channel/0029Vb9VN4Z7DAX0vHtum13M", "n": "الجديد في سناب بوز صار في مكان واحد 📢\nشروحات قصيرة بالفيديو، والميزات الجديدة أولًا بأول.\n\nتابع قناتنا على واتساب 👇\n\n—\n\nEverything new in SnapOS, all in one place 📢\nShort video tutorials, and new features as soon as they launch.\n\nFollow our WhatsApp channel 👇\nhttps://whatsapp.com/channel/0029Vb9VN4Z7DAX0vHtum13M\n\nMohamed - Posbank"}, "t_business_links": {"o": "🚀 **كل حلول أعمالك... في رابط واحد!**\n\nمن البرامج الذكية إلى الأجهزة المتطورة – جهّزنا لك كل شيء تحتاجه لتطوير وإدارة عملك بسهولة وكفاءة 💼✨\n📲 تصفّح مجموعتنا الكاملة من الخدمات والمنتجات من هنا:\n\n🔗 https://linktr.ee/Ppsbankmiddleeast\n\nوإذا كانت تجربتك معنا مميزة (ونتأكد إنها كذلك 😉)، يسعدنا تقييمك على Google – رأيك يهمنا ويصنع فرق كبير!\n🌟 قيّمنا على https://g.page/r/CagWTXnKBHdjEBM/review\n\nنجاحك هو شراكتنا، ووجودك معنا يعني لنا الكثير 💛\n\n---------------\n\n🚀 **All Your Business Solutions in One Link!**\n\nFrom smart software to advanced hardware – we’ve got everything you need to run and grow your business with ease and efficiency 💼✨\n📲 Explore our full range of products and services here:\n\n 🔗 https://linktr.ee/Ppsbankmiddleeast\n\nIf you’ve had a great experience with us (and we’re sure you did 😉), we’d truly appreciate your feedback on Google – your opinion means a lot and helps us grow!\n🌟 Leave a review on Google: https://g.page/r/CagWTXnKBHdjEBM/review\n\nYour success is our partnership – thank you for being with us 💛", "n": "🚀 **كل حلول أعمالك... في رابط واحد!**\n\nمن البرامج الذكية إلى الأجهزة المتطورة – جهّزنا لك كل شيء تحتاجه لتطوير وإدارة عملك بسهولة وكفاءة 💼✨\n📲 تصفّح مجموعتنا الكاملة من الخدمات والمنتجات من هنا:\n\n🔗 https://linktr.ee/Ppsbankmiddleeast\n\nوإذا كانت تجربتك معنا مميزة (ونتأكد إنها كذلك 😉)، يسعدنا تقييمك على Google – رأيك يهمنا ويصنع فرق كبير!\n🌟 قيّمنا على https://g.page/r/CagWTXnKBHdjEBM/review\n\nنجاحك هو شراكتنا، ووجودك معنا يعني لنا الكثير 💛\n\n---------------\n\n🚀 **All Your Business Solutions in One Link!**\n\nFrom smart software to advanced hardware – we’ve got everything you need to run and grow your business with ease and efficiency 💼✨\n📲 Explore our full range of products and services here:\n\n 🔗 https://linktr.ee/Ppsbankmiddleeast\n\nIf you’ve had a great experience with us (and we’re sure you did 😉), we’d truly appreciate your feedback on Google – your opinion means a lot and helps us grow!\n🌟 Leave a review on Google: https://g.page/r/CagWTXnKBHdjEBM/review\n\nYour success is our partnership – thank you for being with us 💛\n\nMohamed - Posbank"}, "t_dist_snapos_eg": {"o": "معك محمد  من شركة بوزبانك لتقنية المعلومات وحلول نقاط البيع.\n\nحابّب أعرض عليكم فرصة شراكة وتوزيع لبرنامج Snapos في مصر، وهو نظام متكامل لإدارة المبيعات والمخزون والفروع ومناسب لمختلف الأنشطة.\n\nبعد نجاحه في دول الخليج، نعمل حاليًا على التوسع في السوق المصري من خلال موزعين وشركاء في مختلف المحافظات 🇪🇬🤝\n\nإذا مهتمين بالشراكة، يسعدني أرسل لكم التفاصيل.", "n": "معك محمد  من شركة بوزبانك لتقنية المعلومات وحلول نقاط البيع.\n\nحابّب أعرض عليكم فرصة شراكة وتوزيع لبرنامج Snapos في مصر، وهو نظام متكامل لإدارة المبيعات والمخزون والفروع ومناسب لمختلف الأنشطة.\n\nبعد نجاحه في دول الخليج، نعمل حاليًا على التوسع في السوق المصري من خلال موزعين وشركاء في مختلف المحافظات 🇪🇬🤝\n\nإذا مهتمين بالشراكة، يسعدني أرسل لكم التفاصيل.\n\n—\n\nThis is Mohamed from POSBANK Information Technology and POS Solutions.\n\nI would like to offer you a partnership and distribution opportunity for the Snapos program in Egypt. It is an integrated system for managing sales, inventory and branches, suitable for a wide range of businesses.\n\nAfter its success in the Gulf countries, we are now expanding in the Egyptian market through distributors and partners in the different governorates 🇪🇬🤝\n\nIf you are interested in the partnership, I will be happy to send you the details.", "nt": "الترجمة أُضيفت تلقائيًا (ليست من نصّك الأصلي)، راجعها قبل الاعتماد."}, "t_ad_en": {"o": "Run Your Business Smarter with Snapos\n\nOne smart POS to manage sales & inventory anytime, anywhere.\nPerfect for Restaurants, Cafés, Retail Stores, Laundries, and Gas Stations.\n\n🆓 Try the FREE demo now\n👉 https://console.snapos.me/dashboard\n\n📲 Contact us on WhatsApp\n👉 https://wa.me/+97338189450\n🌐 www.snapos.me\nMohamed Posbank", "n": "Run Your Business Smarter with Snapos\n\nOne smart POS to manage sales & inventory anytime, anywhere.\nPerfect for Restaurants, Cafés, Retail Stores, Laundries, and Gas Stations.\n\n🆓 Try the FREE demo now\n👉 https://console.snapos.me/dashboard\n\n📲 Contact us on WhatsApp\n👉 https://wa.me/+97338189450\n🌐 www.snapos.me\nMohamed Posbank\n\n—\n\nأدِر عملك بذكاء أكبر مع Snapos\n\nنظام نقاط بيع ذكي واحد لإدارة المبيعات والمخزون في أي وقت ومن أي مكان.\nمثالي للمطاعم والمقاهي ومتاجر التجزئة والمغاسل ومحطات الوقود.\n\n🆓 جرّب النسخة التجريبية المجانية الآن\n👉 https://console.snapos.me/dashboard\n\n📲 تواصل معنا عبر واتساب\n👉 https://wa.me/+97338189450\n🌐 www.snapos.me\nMohamed Posbank", "nt": "الترجمة أُضيفت تلقائيًا (ليست من نصّك الأصلي)، راجعها قبل الاعتماد."}, "t_ad_en2": {"o": "Run Your Business Smarter with Snapos\n\nOne smart POS to manage sales & inventory anytime, anywhere.\nPerfect for Restaurants, Cafés, Retail Stores, Laundries, and Gas Stations.\n\n🆓 Try the FREE demo now\n👉 https://console.snapos.me/dashboard\n\n🌐 www.snapos.me\nMohamed - Posbank", "n": "Run Your Business Smarter with Snapos\n\nOne smart POS to manage sales & inventory anytime, anywhere.\nPerfect for Restaurants, Cafés, Retail Stores, Laundries, and Gas Stations.\n\n🆓 Try the FREE demo now\n👉 https://console.snapos.me/dashboard\n\n🌐 www.snapos.me\nMohamed - Posbank\n\n—\n\nأدِر عملك بذكاء أكبر مع Snapos\n\nنظام نقاط بيع ذكي واحد لإدارة المبيعات والمخزون في أي وقت ومن أي مكان.\nمثالي للمطاعم والمقاهي ومتاجر التجزئة والمغاسل ومحطات الوقود.\n\n🆓 جرّب النسخة التجريبية المجانية الآن\n👉 https://console.snapos.me/dashboard\n\n🌐 www.snapos.me\nMohamed - Posbank", "nt": "الترجمة أُضيفت تلقائيًا (ليست من نصّك الأصلي)، راجعها قبل الاعتماد."}};S.templates.forEach(t=>{const x=X[t.id];if(x&&t.tx===x.o){t.tx=x.n;if(x.nt)t.nt=x.nt;t.u=Date.now()}});S.templates.forEach(t=>{const r=R[t.id];if(r&&t.ti===r.o){t.ti=r.n;t.pr=r.pr;t.u=Date.now()}})}
+ if(!s.cl)s.cl={};Object.keys(DEFL).forEach(c=>{if(!s.cl[c])s.cl[c]=DEFL[c]});
+ migrate();
+ if(!S.templates.length)S.templates=[{id:"t1",ti:"تعريف أولي",b:"PosBank",pr:"Snapos",g:"c",st:"",tx:"السلام عليكم {اسم_العميل}،\nمعك محمد من {اسم_الشركة}. عندنا برنامج {اسم_البرنامج} لنقاط البيع، ويسعدني أعرضه عليك. تحب أبعتلك التفاصيل؟",u:0},{id:"t2",ti:"تعريف للموزعين",b:"PosBank",pr:"Snapos",g:"d",st:"",tx:"السلام عليكم {اسم_العميل}،\nمعك محمد من {اسم_الشركة}. نبحث عن شركاء توزيع لبرنامج {اسم_البرنامج}، ويسعدني أعرض عليك فكرة التعاون. تحب نتكلم؟",u:0}];
+ S.leads.forEach(l=>{if(l.s=="dnc"&&!blk(l.p))s.bl.push(l.p)})}
+function applyTheme(){const t=S.set.theme;if(t=="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",t)}
+// ---------- phone / import
+function norm(raw,cc){let s=String(raw).replace(/[\u0660-\u0669]/g,d=>d.charCodeAt(0)-1632).replace(/[\u06F0-\u06F9]/g,d=>d.charCodeAt(0)-1776).replace(/[^\d+]/g,"");
+ if(s.startsWith("00"))s="+"+s.slice(2);const L=window.libphonenumber;
+ if(L){const p=L.parsePhoneNumberFromString(s,cc||S.set.cc);if(p&&p.isValid())return{ok:1,phone:p.number.slice(1),country:p.country||"",type:p.getType()||""};return{ok:0}}
+ const d=s.replace(/\D/g,"");return{ok:d.length>=8,phone:d,country:"",type:""}}
+function add(txt,k,g,cc,st){const r={a:0,d:0,x:0,f:0,b:0,ds:0};
+ txt.split(/\n+/).forEach(line=>{line=line.trim();if(!line)return;
+  const R=/\+?[\d\u0660-\u0669][\d\s\-().\u0660-\u0669]{6,}/,cells=/[\t|]/.test(line)?line.split(/\t|\|/).map(x=>x.trim()).filter(Boolean):[line],pc=cells.find(c=>R.test(c));if(!pc){r.x++;return}const m=pc.match(R);
+  const first=pc.replace(m[0],"").replace(/^[\s,;:\-–،]+|[\s,;:\-–،]+$/g,""),oth=(first?[first]:[]).concat(cells.filter(c=>c!==pc));
+  const n=norm(m[0],cc);if(!n.ok){r.x++;return}
+  if(blk(n.phone)){r.b++;return}
+  const ex=S.leads.find(l=>l.p==n.phone);if(ex){r.d++;if(ex.s!="new"||ex.l)r.ds++;return}
+  const land=n.type=="FIXED_LINE";if(land)r.f++;
+  S.leads.unshift({n:oth[0]||"",a:oth[1]||"",o:oth.slice(2).join(" - "),p:n.phone,c:n.country,t:n.type,s:land?"nowa":(st||"new"),k:k||"",g:g||"",l:"",f:"",u:Date.now()});r.a++});
+ save();return r}
+const addMsg=r=>`تمت إضافة ${r.a} · مكرر ${r.d}`+(r.ds?` (منها ${r.ds} سبق التواصل معها)`:"")+` · غير صالح ${r.x}`+(r.b?` · محظور (لا ترسل) ${r.b}`:"")+(r.f?` · أرضي (استُبعد) ${r.f}`:"");
+// ---------- messages
+const GV=["السلام عليكم","السلام عليكم ورحمة الله","السلام عليكم ورحمة الله وبركاته"];
+function spin(x){x=x.replace(/\{([^{}|]+(?:\|[^{}|]+)+)\}/g,(m,g)=>{const a=g.split("|");return a[Math.floor(Math.random()*a.length)].trim()});
+ if(S.set.av!="0"&&x.startsWith("السلام عليكم")&&!x.startsWith("السلام عليكم ورحمة"))x=GV[Math.floor(Math.random()*GV.length)]+x.slice(12);return x}
+function cond(x,has){let out="",i=0;while(i<x.length){const m=x.slice(i).match(/^\{(?:الاسم|name)\?/);if(!m){out+=x[i++];continue}
+ let j=i+m[0].length,d=1,k=j,bar=-1;for(;k<x.length;k++){const c=x[k];if(c=="{")d++;else if(c=="}"){d--;if(!d)break}else if(c=="|"&&d==1&&bar<0)bar=k}
+ if(d>0){out+=x[i++];continue}
+ out+=has?x.slice(j,bar<0?k:bar):(bar<0?"":x.slice(bar+1,k));i=k+1}return out}
+const TSIG="\n\nMohamed - Posbank",TSEP="\n\n\u2014\n\n";
+function tblk(t){let x=t.tx||"",sg="";if(x.endsWith(TSIG)){x=x.slice(0,-TSIG.length);sg=TSIG}
+ let p=x.split(TSEP),j=TSEP;if(p.length!=2&&t.sp){const i=x.indexOf("\n\n"+t.sp);if(i>0){p=[x.slice(0,i),x.slice(i+2)];j="\n\n"}}
+ if(p.length!=2)return null;const ar=s=>/[\u0600-\u06FF]/.test(s.replace(/\{[^{}]*\}/g,""));
+ if(ar(p[0])==ar(p[1]))return null;return{p,j,sg,a:ar(p[0])?0:1}}
+function ordTx(t,l){if(t.ord=="n")return t.tx;const b=tblk(t);if(!b)return t.tx;
+ let w=t.ord=="a"?0:t.ord=="e"?1:null;
+ if(w==null){const n=((l&&l.h)||[]).filter(h=>h.t=="wa"||h.t=="sent").length,d=String((l&&l.p)||"").replace(/\D/g,"").split("").reduce((s,c)=>s+ +c,0);w=(n+d)%2}
+ const A=b.a==0?b.p[0]:b.p[1],E=b.a==0?b.p[1]:b.p[0];return(w==0?A+b.j+E:E+b.j+A)+b.sg}
+function fill(t,l){const nm=(l.n||"").trim(),has=!!nm,pr=l.g||t.pr||"",v={"اسم_العميل":nm,"الاسم":nm,"اسم_الشركة":t.b||"","اسم_البرنامج":pr,name:nm,company:t.b||"",program:pr};
+ let x=cond(ordTx(t,l),has);if(!has)x=x.replace(/[ \t]*\{(?:الاسم|اسم_العميل|name)\}/g,"");
+ if(t.nv)return x.replace(/\{([^}]+)\}/g,(m,k)=>k in v?v[k]:m).trim();
+ return spin(x).replace(/\{([^}]+)\}/g,(m,k)=>k in v?v[k]:m).replace(/[ \t]+([،,!.؟?])/g,"$1").replace(/^[،,\s]+/,"").replace(/ {2,}/g," ").trim()}
+const hhmm=()=>{const n=new Date();return String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0")};
+const lg=(l,t,o,d,tp,ln)=>{(l.h=l.h||[]).push({d:d||today(),t,o:o||"",...(tp?{tp}:{}),...(ln?{ln}:{}),...(!d||d==today()?{tm:hhmm()}:{})});l.u=Date.now()};
+// ---------- contact report (xlsx / csv)
+const dAdd=(s,n)=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return iso(d)};
+const wkStart=s=>{const d=new Date(s+"T12:00:00");return dAdd(s,-((d.getDay()+1)%7))};
+function rptRange(r){const t=today();if(r.per=="today")return[t,t];if(r.per=="yest"){const y=dAdd(t,-1);return[y,y]}
+ if(r.per=="week"){const w=wkStart(t);return[w,dAdd(w,6)]}if(r.per=="lweek"){const w=wkStart(t);return[dAdd(w,-7),dAdd(w,-1)]}
+ return[r.from||"0000-00-00",r.to||"9999-99-99"]}
+const RPT_HDR=["التاريخ","الوقت","الاسم","الهاتف","الدولة","النوع","البرنامج","المرحلة الحالية","القالب","الخط","نوع التواصل","موعد المتابعة","ملاحظات","عدد مرات التواصل"];
+function rptRows(r){const[a,b]=rptRange(r),out=[];
+ S.leads.forEach(l=>{if(r.k&&l.k!=r.k||r.c&&l.c!=r.c||r.st&&l.s!=r.st)return;
+  const hs=(l.h||[]).filter(h=>h.d>=a&&h.d<=b&&(r.all||h.t=="wa"||h.t=="sent")&&(!r.ln||h.ln==r.ln)&&(!r.tp||h.tp==r.tp));
+  const mk=(h,n)=>{const t=S.templates.find(x=>x.id==h.tp);return[h.d,h.tm||"",l.n||"",l.p?"+"+l.p:"",l.c?cn(l.c):"",KN[l.k]||"",l.g||"",sn(l.s),t?t.ti:"",h.ln||"",LT[h.t]||h.t,l.f||"",[h.o,l.o].filter(Boolean).join(" | "),n]};
+  if(!hs.length)return;hs.sort((x,y)=>(x.d+(x.tm||"")).localeCompare(y.d+(y.tm||"")));
+  if(r.uniq)out.push(mk(hs[hs.length-1],hs.length));else hs.forEach(h=>out.push(mk(h,hs.length)))});
+ return out.sort((x,y)=>(x[0]+x[1]).localeCompare(y[0]+y[1]))}
+function rptFile(r){const rows=rptRows(r),[a,b]=rptRange(r),nm="wa-report-"+(a==b?a:a+"_"+b);
+ if(r.fmt=="csv"){const q=v=>'"'+String(v).replace(/"/g,'""')+'"';return{fn:nm+".csv",mt:"text/csv",data:"\ufeff"+[RPT_HDR].concat(rows).map(x=>x.map(q).join(",")).join("\r\n"),n:rows.length}}
+ const ws=XLSX.utils.aoa_to_sheet([RPT_HDR].concat(rows));ws["!cols"]=[11,7,22,17,12,14,16,18,26,12,14,12,30,10].map(w=>({wch:w}));
+ const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,"تقرير التواصل");
+ return{fn:nm+".xlsx",mt:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",data:new Uint8Array(XLSX.write(wb,{bookType:"xlsx",type:"array"})),n:rows.length}}
+const hk=x=>[x.d,x.t,x.tm||"",x.ln||"",x.tp||"",x.o||""].join("|");
+const hunion=(a,b)=>{a=a||[];b=b||[];const r=a.slice(),ca={},cb={};a.forEach(x=>{const k=hk(x);ca[k]=(ca[k]||0)+1});b.forEach(x=>{const k=hk(x);cb[k]=(cb[k]||0)+1;if(cb[k]>(ca[k]||0))r.push(x)});return r};
+const uh=h=>hunion(h,[]);
+function setS(p,s){const l=S.leads.find(x=>x.p==p);if(!l)return;const was=l.s;l.s=s;l.u=Date.now();if(s=="sent")l.l=today();
+ if(s=="dnc"&&!blk(p))S.set.bl.push(p);else if(was=="dnc"&&s!="dnc")S.set.bl=S.set.bl.filter(x=>x!=p);
+ if(REASON[s]&&was!=s){const r=prompt(REASON[s],l.lr||"");if(r!==null)l.lr=r.trim()}save()}
+const gapLeft=()=>Math.max(0,Math.ceil(((S.set.nx||0)-Date.now())/1000));
+function count(c){const k=S.set.cnt;if(!k||k.d!=today())S.set.cnt={d:today(),n:0,by:{}};S.set.cnt.n++;S.set.cnt.by[c||"?"]=(S.set.cnt.by[c||"?"]||0)+1}
+const cntBy=n=>S.set.cnt&&S.set.cnt.d==today()?(S.set.cnt.by[n]||0):0,cntAll=()=>S.set.cnt&&S.set.cnt.d==today()?S.set.cnt.n:0;
+function tsort(a){const u=S.set.to=="u",cn={};if(u)S.leads.forEach(l=>{if(l.tp)cn[l.tp]=(cn[l.tp]||0)+1});const ix=new Map(S.templates.map((t,i)=>[t.id,i]));return a.slice().sort((x,y)=>(!!y.pin-!!x.pin)||(u?(cn[y.id]||0)-(cn[x.id]||0):0)||ix.get(x.id)-ix.get(y.id))}
+function tstat(id){const a=S.leads.filter(l=>l.tp==id),r=a.filter(l=>sf(l.s).r),p=r.filter(l=>sf(l.s).p);return{n:a.length,r:r.length,p:p.length,pc:a.length?Math.round(r.length/a.length*100):0}}
+function migrate(){const s=S.set;
+ S.leads.forEach(l=>{if(LM[l.lang]){l.lang=LM[l.lang];l.u=Date.now()}});
+ Object.keys(s.cl||{}).forEach(c=>{if(LM[s.cl[c]])s.cl[c]=DEFL[c]&&DEFL[c]!="en"?DEFL[c]:LM[s.cl[c]]});
+ S.templates=S.templates.filter(t=>!(t.dr&&!t.u&&LM[t.lang]));
+ S.templates.forEach(t=>{if(LM[t.lang]){t.lang=LM[t.lang];t.dr=0}})}
+function delStage(k,to){const s=S.set,x=STG().find(y=>y.k==k);if(!x)return;s.sdn[k]=x.n;if(!s.sdel.includes(k))s.sdel.push(k);
+ S.leads.forEach(l=>{if(l.s==k){l.s=to||"new";l.u=Date.now();lg(l,"note","نُقلت من مرحلة محذوفة: "+x.n)}});
+ S.templates.forEach(t=>{if(t.st==k){t.st="";t.u=Date.now()}});s.stages=s.stages.filter(y=>y.k!=k);if(s.qs==k)s.qs=to||"new";save()}
+function delGrp(k,to){const s=S.set;if(to)s.stages.forEach(x=>{if(x.g==k)x.g=to});s.grp=s.grp.filter(g=>g.k!=k);syncGN();save()}
+// ---------- duplicates + merge
+const nmKey=n=>String(n||"").toLowerCase().replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[^\p{L}\p{N}]/gu,"");
+function findDups(){const g=new Map(),add=(k,l)=>{if(!k)return;if(!g.has(k))g.set(k,new Set());g.get(k).add(l)};
+ S.leads.forEach(l=>{const p=String(l.p).replace(/\D/g,"");if(p.length>=8)add("p"+p.slice(-9),l);const n=nmKey(l.n);if(n.length>=4)add("n"+n,l)});
+ const seen=new Set(),out=[];g.forEach((set,k)=>{if(set.size<2)return;const arr=[...set];const id=arr.map(x=>x.p).sort().join("|");
+  // union with already-found groups sharing a member
+  const ex=out.find(o=>o.some(x=>set.has(x)));if(ex){arr.forEach(x=>{if(!ex.includes(x))ex.push(x)});return}out.push(arr)});
+ return out.map(a=>({list:a,why:a.some((x,i)=>a.some((y,j)=>i<j&&String(x.p).slice(-9)==String(y.p).slice(-9)))?"نفس الرقم بصيغ مختلفة":"نفس الاسم"}))}
+function scoreL(l){return (l.h||[]).length*3+(sf(l.s).p?5:0)+(l.s!="new"?2:0)+(l.n?1:0)+(l.tg||[]).length}
+function mergeLeads(keepP,dropPs){const k=S.leads.find(x=>x.p==keepP);if(!k)return 0;let n=0;
+ dropPs.forEach(dp=>{const d=S.leads.find(x=>x.p==dp);if(!d||d===k)return;
+  k.h=uh((k.h||[]).concat(d.h||[]));
+  ["n","a","g","k","t","lang","lr"].forEach(f=>{if(!k[f]&&d[f])k[f]=d[f]});
+  if(d.o&&d.o!=k.o)k.o=[k.o,d.o].filter(Boolean).join(" | ");
+  k.tg=[...new Set((k.tg||[]).concat(d.tg||[]))];
+  if(k.s=="new"&&d.s!="new")k.s=d.s;
+  if(d.l&&(!k.l||d.l>k.l))k.l=d.l;
+  if(d.f&&(!k.f||d.f<k.f))k.f=d.f;
+  ["sb","te"].forEach(f=>{if(d[f]&&(!k[f]||d[f]>k[f]))k[f]=d[f]});
+  {const g=new Set((k.ntd||[]).concat(d.ntd||[])),m=new Map();(k.nt||[]).concat(d.nt||[]).forEach(n=>{if(n&&n.id&&!g.has(n.id))m.set(n.id,n)});if(m.size)k.nt=[...m.values()];if(g.size)k.ntd=[...g];if(d.ob){k.ob=k.ob||{};Object.entries(d.ob).forEach(([x,v])=>{if(!k.ob[x]||v<k.ob[x])k.ob[x]=v})}if(d.obs&&(!k.obs||d.obs<k.obs))k.obs=d.obs}
+  if(!k.tp&&d.tp)k.tp=d.tp;
+  (k.h=k.h||[]).push({d:today(),t:"note",o:"دُمجت جهة مكررة: "+(d.n||"")+" +"+d.p});
+  if(blk(d.p)&&!blk(k.p))S.set.bl.push(k.p);
+  if(blk(k.p)){k.s="dnc"}
+  S.leads=S.leads.filter(x=>x!==d);n++});
+ k.u=Date.now();save();return n}
+// ---------- backup
+const bk=()=>JSON.stringify({v:3,leads:S.leads,templates:S.templates,lines:S.set.lines,progs:S.set.progs,bl:S.set.bl,stages:S.set.stages,grp:S.set.grp,tags:S.set.tags,ob:S.set.ob,lgoff:S.set.lgoff||{},pgoff:S.set.pgoff||[],lg:S.set.lg,lgdel:S.set.lgdel||[],cl:S.set.cl,sdel:S.set.sdel||[],sdn:S.set.sdn||{},del:S.set.del||{},set:{lim:S.set.lim,gap:S.set.gap,cc:S.set.cc,av:S.set.av,auto:S.set.auto,to:S.set.to}});
+const tomb=(t,v)=>{if(!v)return;const D=S.set.del||(S.set.del={});D[t]=D[t]||[];if(!D[t].includes(v))D[t].push(v)};
+const untomb=(t,v)=>{const D=S.set.del;if(D&&D[t])D[t]=D[t].filter(x=>x!=v)};
+const obSteps=()=>(S.set.ob||[]).filter(x=>!x.off);
+const obProg=l=>{const st=obSteps(),m=l.ob||{},d=st.filter(x=>m[x.k]).length;return{d,n:st.length,pc:st.length?Math.round(d/st.length*100):0,next:st.find(x=>!m[x.k])}};
+const obLast=l=>{let m=l.obs||"";Object.values(l.ob||{}).forEach(v=>{if(v>m)m=v});return m};
+const obStuck=()=>S.leads.filter(l=>{if(!l.obs||blk(l.p))return false;const p=obProg(l);if(!p.n||p.d>=p.n)return false;const d=obLast(l);return d&&dDiff(today(),d)>=(+S.set.obd||5)}).sort((a,b)=>obLast(a).localeCompare(obLast(b)));
+const obActive=()=>S.leads.filter(l=>l.obs&&!blk(l.p)&&(()=>{const p=obProg(l);return p.n&&p.d<p.n})());
+const ntList=l=>(l.nt||[]).slice().sort((a,b)=>b.d.localeCompare(a.d)||(b.u||0)-(a.u||0));
+const ntTxt=l=>(l.nt||[]).map(x=>x.x).join(" ");
+const NT={note:"ملاحظة",sug:"اقتراح من العميل"};
+const RANKG=g=>"abcdef".indexOf(g||"a");
+function pickStage(e,l){const se=e.s,sl=l.s;if(se==sl)return se;if(se=="dnc"||sl=="dnc")return"dnc";
+ const xe=sf(se),xl=sf(sl);
+ if(xe.x&&!xl.x)return(e.u||0)>=(l.u||0)?se:sl;if(xl.x&&!xe.x)return(l.u||0)>(e.u||0)?sl:se;
+ const ie=STG().findIndex(x=>x.k==se),il=STG().findIndex(x=>x.k==sl);if(ie<0)return sl;if(il<0)return se;return il>ie?sl:se}
+function mergeTwo(e,l,R,M){const ne=l.u||0,oe=e.u||0,newer=ne>oe;const before=JSON.stringify(e),h0=(e.h||[]).length;
+ const l2={...l,tg:(l.tg||[]).map(k=>M.tg[k]||(S.set.tags.some(t=>t.k==k)?k:null)).filter(Boolean),s:M.st[l.s]||l.s,tp:l.tp?(M.tp[l.tp]||l.tp):"",h:(l.h||[]).map(x=>x.tp?{...x,tp:M.tp[x.tp]||x.tp}:x)};
+ e.h=hunion(e.h,l2.h);
+ ["a","g","k","t","c","lang"].forEach(f=>{if(!e[f]&&l2[f])e[f]=l2[f]});
+ if(!e.n&&l2.n)e.n=l2.n;else if(l2.n&&e.n&&l2.n!=e.n&&!(e.o||"").includes(l2.n))e.o=[e.o,"اسم آخر: "+l2.n].filter(Boolean).join(" | ");
+ if(l2.o&&l2.o!=e.o&&!(e.o||"").includes(l2.o))e.o=[e.o,l2.o].filter(Boolean).join(" | ");
+ e.tg=[...new Set((e.tg||[]).concat(l2.tg))];
+ const s2=pickStage(e,l2);if(s2!=e.s){R.stch++;e.s=s2}
+ if(l2.l&&(!e.l||l2.l>e.l))e.l=l2.l;
+ ["sb","te"].forEach(f=>{if(l2[f]&&(!e[f]||l2[f]>e[f]))e[f]=l2[f]});
+ if(newer){if(l2.f)e.f=l2.f;if(l2.tp)e.tp=l2.tp;if(l2.lr)e.lr=l2.lr}else{if(!e.f&&l2.f)e.f=l2.f;if(!e.tp&&l2.tp)e.tp=l2.tp;if(!e.lr&&l2.lr)e.lr=l2.lr}
+ e.u=Math.max(oe,ne);
+ // notes log: union by id, respect deleted ids, same-text duplicates collapse
+ const gone=new Set((e.ntd||[]).concat(l2.ntd||[]));e.ntd=[...gone];const ntm=new Map();(e.nt||[]).concat(l2.nt||[]).forEach(n=>{if(!n||!n.id||gone.has(n.id))return;const o=ntm.get(n.id);if(!o||(n.u||0)>(o.u||0))ntm.set(n.id,n)});
+ const seenT=new Set(),nts=[];[...ntm.values()].sort((a,b)=>(a.u||0)-(b.u||0)).forEach(n=>{const k=n.d+"|"+n.t+"|"+n.x;if(seenT.has(k))return;seenT.add(k);nts.push(n)});
+ if(nts.length||(e.nt||[]).length)e.nt=nts;if(!e.ntd.length)delete e.ntd;
+ // onboarding: a step done on either side stays done (earliest date), earliest start
+ if(l2.ob){e.ob=e.ob||{};Object.entries(l2.ob).forEach(([k0,v])=>{const k=M.ob[k0]||((S.set.ob||[]).some(x=>x.k==k0)?k0:null);if(k&&(!e.ob[k]||v<e.ob[k]))e.ob[k]=v})}
+ if(l2.obs&&(!e.obs||l2.obs<e.obs))e.obs=l2.obs;
+ const hadd=e.h.length-h0;R.hadd+=hadd;const ch=JSON.stringify(e)!=before;if(ch){e.u=Math.max(e.u,Date.now());R.nu++;if(R.ch.length<12)R.ch.push({p:e.p,hadd,st:e.s})}else R.same++}
+function merge(d,withSet,dry){const R={ob:0,na:0,nu:0,same:0,hadd:0,stch:0,tg:0,tp:0,tpm:0,pg:0,ln:0,st:0,gr:0,bl:0,lg:0,sk:0,ch:[]},D=S.set.del||(S.set.del={}),del=(t,v)=>(D[t]||[]).includes(v);
+ const M={tg:{},st:{},gr:{},tp:{},ob:{}};
+ (d.ob||[]).forEach(g=>{if(!g||!g.k)return;const x=S.set.ob.find(y=>y.k==g.k)||S.set.ob.find(y=>y.n==g.n);if(x){M.ob[g.k]=x.k}else if(del("ob",g.n)){R.sk++}else{S.set.ob.push({k:g.k,n:g.n,...(g.off?{off:1}:{})});M.ob[g.k]=g.k;R.ob=(R.ob||0)+1}});
+ (d.grp||[]).forEach(g=>{if(!g||!g.k)return;const x=S.set.grp.find(y=>y.k==g.k)||S.set.grp.find(y=>y.n==g.n);if(x){M.gr[g.k]=x.k}else if(del("gr",g.n)){R.sk++}else{S.set.grp.push({k:g.k,n:g.n,...(g.off?{off:1}:{})});M.gr[g.k]=g.k;R.gr++}});
+ (d.stages||[]).forEach(x=>{if(!x||!x.k)return;const y=STG().find(z=>z.k==x.k)||STG().find(z=>z.n==x.n);if(y){M.st[x.k]=y.k}else if(S.set.sdel.includes(x.k)||del("st",x.n)){R.sk++}else{STG().push({k:x.k,n:x.n||x.k,g:M.gr[x.g]||x.g||"a",r:x.r|0,p:x.p|0,x:x.x|0,...(x.off?{off:1}:{})});M.st[x.k]=x.k;R.st++}});
+ (d.tags||[]).forEach(g=>{if(!g||!g.k)return;const x=S.set.tags.find(y=>y.k==g.k)||S.set.tags.find(y=>y.n==g.n);if(x){M.tg[g.k]=x.k}else if(del("tg",g.n)){R.sk++}else{S.set.tags.push({k:g.k,n:g.n,...(g.off?{off:1}:{})});M.tg[g.k]=g.k;R.tg++}});
+ const poff=new Set(d.pgoff||[]);(d.progs||[]).forEach(x=>{if(!x||S.set.progs.includes(x))return;if(del("pg",x)){R.sk++;return}S.set.progs.push(x);R.pg++;if(poff.has(x)){S.set.pgoff=(S.set.pgoff||[]).concat(x)}});
+ if(d.lg&&typeof d.lg=="object")Object.entries(d.lg).forEach(([k,n])=>{if(!S.set.lg[k]&&!(S.set.lgdel||[]).includes(k)&&!(d.lgdel||[]).includes(k)&&!LM[k]){S.set.lg[k]=n;R.lg++;if(d.lgoff&&d.lgoff[k]){S.set.lgoff=S.set.lgoff||{};S.set.lgoff[k]=1}}});
+ (d.lines||[]).forEach(x=>{if(!x||!x.n)return;if(S.set.lines.some(y=>y.n==x.n))return;if(del("ln",x.n)){R.sk++;return}S.set.lines.push({n:x.n,cc:x.cc||"",...(x.lim?{lim:x.lim}:{}),...(x.off?{off:1}:{})});R.ln++});
+ const tmByKey=new Map(S.templates.map(t=>[t.id,t]));
+ (d.templates||[]).forEach(t=>{if(!t||!t.id)return;let e=tmByKey.get(t.id)||S.templates.find(x=>x.ti==t.ti&&x.tx==t.tx);
+  const st=t.st?(M.st[t.st]||t.st):"";
+  if(e){M.tp[t.id]=e.id;if((t.u||0)>(e.u||0)){const off=e.off;Object.assign(e,t,{id:e.id,st});if(off)e.off=1;else delete e.off;R.tpm++}}
+  else if(del("tp",t.id)){R.sk++}else{S.templates.push({...t,st});M.tp[t.id]=t.id;R.tp++}});
+ const L=d.leads||[];
+ L.forEach(l0=>{if(!l0||!l0.p)return;const l=JSON.parse(JSON.stringify(l0)),e=findNum(String(l.p));
+  if(!e){l.tg=(l.tg||[]).map(k=>M.tg[k]||(S.set.tags.some(t=>t.k==k)?k:null)).filter(Boolean);l.s=M.st[l.s]||l.s||"new";if(l.ob){const o2={};Object.entries(l.ob).forEach(([k,v])=>{const k2=M.ob[k]||(S.set.ob.some(x=>x.k==k)?k:null);if(k2)o2[k2]=v});l.ob=o2}if(l.tp)l.tp=M.tp[l.tp]||l.tp;l.h=(l.h||[]).map(x=>x.tp?{...x,tp:M.tp[x.tp]||x.tp}:x);S.leads.push(l);R.na++;R.hadd+=l.h.length}
+  else mergeTwo(e,l,R,M)});
+ (d.bl||[]).forEach(x=>{if(x&&!blk(x)){S.set.bl.push(x);R.bl++}});S.leads.forEach(l=>{if(blk(l.p)&&l.s!="dnc")l.s="dnc"});
+ if(withSet&&d.set)Object.assign(S.set,Object.fromEntries(Object.entries(d.set).filter(([k,v])=>v!=null)));
+ if(d.del&&typeof d.del=="object")Object.entries(d.del).forEach(([t,a])=>{if(Array.isArray(a))D[t]=[...new Set((D[t]||[]).concat(a))]});
+ if(Array.isArray(d.sdel))S.set.sdel=[...new Set(S.set.sdel.concat(d.sdel))];
+ S.set.stages.forEach(x=>{if(!S.set.grp.some(g=>g.k==x.g))S.set.grp.push({k:x.g,n:GN0[x.g]||'مجموعة'})});syncGN();syncLG();migrate();
+ if(!dry)save();return R}
+function mergePreview(d,ws){const snap=JSON.stringify({leads:S.leads,templates:S.templates,set:S.set});DRY=true;let R;try{R=merge(d,ws,true)}finally{const o=JSON.parse(snap);S.leads=o.leads;S.templates=o.templates;S.set=o.set;DRY=false;syncGN();syncLG()}return R}
+const snapAll=()=>JSON.stringify({leads:S.leads,templates:S.templates,set:S.set});
+function restoreAll(s){const o=JSON.parse(s);S.leads=o.leads;S.templates=o.templates;S.set=o.set;syncGN();syncLG();applyTheme();save()}
+function replaceAll(d,ws){S.leads=(d.leads||[]).map(l=>JSON.parse(JSON.stringify(l)));S.templates=(d.templates||[]).map(t=>({...t}));const s=S.set;
+ if(Array.isArray(d.lines))s.lines=d.lines.map(x=>({...x}));if(Array.isArray(d.progs))s.progs=d.progs.slice();s.bl=Array.isArray(d.bl)?d.bl.slice():[];
+ if(Array.isArray(d.stages))s.stages=d.stages.map(x=>({...x}));if(Array.isArray(d.grp))s.grp=d.grp.map(x=>({...x}));if(Array.isArray(d.tags))s.tags=d.tags.map(x=>({...x}));
+ if(Array.isArray(d.ob))s.ob=d.ob.map(x=>({...x}));s.lgoff=d.lgoff||{};s.pgoff=d.pgoff||[];if(d.lg&&typeof d.lg=="object")s.lg=d.lg;if(Array.isArray(d.lgdel))s.lgdel=d.lgdel;if(d.cl)s.cl=d.cl;if(Array.isArray(d.sdel))s.sdel=d.sdel;if(d.sdn)s.sdn=d.sdn;s.del=d.del||{};
+ if(ws&&d.set)Object.assign(s,Object.fromEntries(Object.entries(d.set).filter(([k,v])=>v!=null)));s.ol=0;
+ defaults();syncGN();syncLG();applyTheme();save()}
+function importTemplates(txt){const d=JSON.parse(txt),arr=Array.isArray(d)?d:(d.templates||[]);let n=0;
+ arr.forEach(t=>{if(!t||!t.tx)return;S.templates.push({id:tid(),ti:t.ti||t.title||"قالب",b:t.b||"",pr:t.pr||"",g:t.g||"",st:t.st||"",tx:String(t.tx),u:Date.now()});n++});save();return n}
+
+// ---------- screenshot import (OCR, loaded on first use from ./ocr/)
+const OCRB=()=>new URL("ocr/",location.href).href.replace(/\/$/,"");
+let _ocrW=null;
+function ocrLoad(){return window.Tesseract?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement("script");s.src="ocr/tesseract.min.js";s.onload=res;s.onerror=()=>rej(new Error("ملفات القراءة الضوئية غير موجودة بجانب التطبيق (مجلد ocr)"));document.head.appendChild(s)})}
+async function ocrWorker(prog){await ocrLoad();if(!_ocrW)_ocrW=await Tesseract.createWorker("eng",1,{workerPath:OCRB()+"/worker.min.js",corePath:OCRB(),langPath:OCRB(),gzip:true,workerBlobURL:false,logger:m=>{if(prog&&m.status)prog(m)}});return _ocrW}
+async function ocrLines(blob,prog){const w=await ocrWorker(prog),r=await w.recognize(blob),L=[];
+ (r.data.blocks||[]).forEach(b=>(b.paragraphs||[]).forEach(p=>(p.lines||[]).forEach(l=>L.push({t:l.text||"",y:(l.bbox.y0+l.bbox.y1)/2,x:l.bbox.x0}))));
+ if(!L.length&&r.data.text)r.data.text.split(/\n/).forEach((t,i)=>L.push({t,y:i,x:0}));return L}
+const _dg=s=>String(s).replace(/[\u0660-\u0669]/g,d=>d.charCodeAt(0)-1632).replace(/[\u06F0-\u06F9]/g,d=>d.charCodeAt(0)-1776);
+// pure parser: lines [{t,y}] -> rows [{p(raw),phone,ok,time,date,why}]
+function parseShot(L,baseDate){const out=[],R=/\+?\d[\d\s\-().]{6,}\d/g,TM=/(\d{1,2})\s*[:.]\s*(\d{2})\s*([AaPp]\.?\s?[Mm]\.?|ص|م)?/;
+ L.forEach(l=>{let t=_dg(l.t||""),tm="";
+  const m=t.match(/(\d{1,2})\s*:\s*(\d{2})\s*([AaPp]\.?\s?[Mm]\.?|ص|م)?/);
+  if(m){let h=+m[1],mi=+m[2],ap=(m[3]||"").replace(/[.\s]/g,"").toLowerCase();if(mi<60&&h<=24){if((ap=="pm"||ap=="م")&&h<12)h+=12;if((ap=="am"||ap=="ص")&&h==12)h=0;tm=String(h%24).padStart(2,"0")+":"+String(mi).padStart(2,"0");t=t.replace(m[0]," | ")}}
+  let d=baseDate;if(/yesterday|أمس|امس/i.test(t))d=dAdd(baseDate,-1);
+  const ms=t.match(R)||[];
+  ms.forEach(raw=>{const n=norm(raw,S.set.cc);if(!n.ok)return;out.push({raw:raw.trim(),phone:n.phone,time:tm,date:d,y:l.y})});
+  if(!ms.length&&tm)out.push({time:tm,date:d,y:l.y,only:1})});
+ const nums=out.filter(x=>!x.only),tms=out.filter(x=>x.only);
+ nums.forEach(x=>{if(x.time)return;let best=null,bd=1e9;tms.forEach(t=>{const dd=Math.abs(t.y-x.y);if(dd<bd){bd=dd;best=t}});if(best&&bd<60){x.time=best.time}});
+ const seen=new Map();nums.forEach(x=>{const k=x.phone.slice(-9),o=seen.get(k);if(!o)seen.set(k,x);else if(!o.time&&x.time)o.time=x.time});
+ return[...seen.values()]}
+const findNum=p=>S.leads.find(x=>x.p==p)||(p.length>=9?S.leads.find(x=>x.p.length>=9&&x.p.slice(-9)==p.slice(-9)):null);
+function ocrRowStatus(r){const l=findNum(r.phone);return blk(r.phone)||(l&&blk(l.p))?"blocked":l?"exists":"new"}
+function ocrSave(){const O=ui.ocr,ln=O.ln,n={a:0,u:0,s:0};
+ O.rows.forEach(r=>{if(!r.on)return;let p=r.phone;if(blk(p)){n.s++;return}
+  let l=findNum(p);if(l&&blk(l.p)){n.s++;return}const d=r.date||today(),tm=r.time||"";
+  if(!l){const nn=norm("+"+p,S.set.cc);l={n:"",a:"",o:"",p,c:nn.country||"",t:nn.type||"",s:"new",k:O.k||"",g:O.g||"",l:"",f:"",u:Date.now()};S.leads.unshift(l);n.a++}else n.u++;
+  l.h=l.h||[];if(l.h.some(h=>h.t=="wa"&&h.d==d&&(h.tm||"")==tm&&(h.ln||"")==(ln||""))){n.s++;return}
+  l.h.push({d,t:"wa",o:"من لقطة شاشة",ln,...(tm?{tm}:{})});
+  if(!l.l||d>l.l)l.l=d;if(l.s=="new"){l.s="sent";if(O.fu&&+S.set.auto>0&&!l.f)l.f=dAdd(d,+S.set.auto)}
+  if(d==today())count(ln);l.u=Date.now()});
+ save();return n}
+const SEEDS=[
+["ترحيب عميل جديد","c","new","السلام عليكم {اسم_العميل}،\nمعك محمد من {اسم_الشركة}. نقدّم {اسم_البرنامج}، {ويسعدني|وأودّ} أن أعرض عليك نبذة مختصرة عنه. هل يناسبك ذلك؟"],
+["ترحيب موزع جديد","d","new","السلام عليكم {اسم_العميل}،\nمعك محمد من {اسم_الشركة}. نبحث عن شركاء توزيع لـ {اسم_البرنامج}، {ويسعدني|وأودّ} أن أعرض عليك فكرة التعاون. هل يناسبك الحديث قليلًا؟"],
+["متابعة أولى (بعد الترحيب)","c","sent","السلام عليكم {اسم_العميل}،\nأتابع معك بخصوص رسالتي السابقة عن {اسم_البرنامج}. {هل تحب|هل تود} أن أرسل لك التفاصيل؟"],
+["متابعة أولى للموزعين","d","sent","السلام عليكم {اسم_العميل}،\nأتابع معك بخصوص رسالتي عن التعاون في توزيع {اسم_البرنامج}. {هل تحب|هل تود} أن نحدد وقتًا مناسبًا للحديث؟"],
+["متابعة ثانية","","fu2","السلام عليكم {اسم_العميل}،\nأردت التأكد أن رسالتي وصلتك بخصوص {اسم_البرنامج}. إن كان الوقت غير مناسب فأخبرني متى {يناسبك|تفضل} أن أتواصل معك."],
+["متابعة ثالثة وأخيرة","","fu3","السلام عليكم {اسم_العميل}،\nهذه متابعتي الأخيرة حتى لا أزعجك. إن تغيّر اهتمامك بـ {اسم_البرنامج} فأنا في خدمتك في أي وقت. شكرًا لوقتك."],
+["إعادة التواصل بعد عدم الرد","","noreply","السلام عليكم {اسم_العميل}،\nأعاود التواصل معك بخصوص {اسم_البرنامج}، فقد يكون الوقت السابق غير مناسب. {هل ما زلت|هل أنت} مهتمًّا بمعرفة التفاصيل؟"],
+["إرسال التفاصيل للمهتم","","interested","السلام عليكم {اسم_العميل}،\nشكرًا لاهتمامك بـ {اسم_البرنامج}. سأرسل لك التفاصيل الآن، وإن رغبت نحدد وقتًا قصيرًا لأجيب عن أسئلتك."],
+["ردّ على استفسار","","inq","السلام عليكم {اسم_العميل}،\nشكرًا لسؤالك عن {اسم_البرنامج}. يسعدني الإجابة، وللتوضيح أكثر أخبرني بطبيعة نشاطك وعدد الفروع."],
+["تأكيد موعد الاجتماع","","meeting","السلام عليكم {اسم_العميل}،\nأؤكد موعدنا للحديث عن {اسم_البرنامج}. إن احتجت تعديل الموعد فأخبرني ليكون مناسبًا لك."],
+["بعد التجربة أو العرض التوضيحي","","demo","السلام عليكم {اسم_العميل}،\nأتمنى أن يكون العرض التوضيحي لـ {اسم_البرنامج} قد أوضح الصورة. هل لديك أي ملاحظات أو أسئلة؟"],
+["متابعة عرض السعر","","quote","السلام عليكم {اسم_العميل}،\nأتابع معك بخصوص عرض السعر الذي أرسلته لـ {اسم_البرنامج}. هل لديك أي استفسار حوله؟"],
+["أثناء التفاوض","","nego","السلام عليكم {اسم_العميل}،\nشكرًا على ملاحظاتك. {دعنا نصل|أحب أن نصل} إلى صيغة مناسبة لك بخصوص {اسم_البرنامج}. ما الذي تراه الأنسب من جهتك؟"],
+["بانتظار القرار","","wait","السلام عليكم {اسم_العميل}،\nأتابع معك بخصوص قرارك حول {اسم_البرنامج}. إن احتجت أي معلومة إضافية تساعدك في القرار فأنا حاضر."],
+["شكر بعد الاشتراك","","bought","السلام عليكم {اسم_العميل}،\nشكرًا لثقتك واشتراكك في {اسم_البرنامج}. إن احتجت أي مساعدة في البداية فأنا وفريق الدعم في خدمتك."],
+["تذكير بالتجديد","","renew","السلام عليكم {اسم_العميل}،\nنودّ تذكيرك بقرب موعد تجديد اشتراكك في {اسم_البرنامج}. هل تحب أن نرتب التجديد حتى لا ينقطع عنك الاستخدام؟"],
+["استعادة من لم يجدد","","norenew","السلام عليكم {اسم_العميل}،\nلاحظنا أن اشتراكك في {اسم_البرنامج} لم يُجدَّد. هل هناك ملاحظة أو سبب نستطيع معالجته؟ يهمنا رأيك."],
+["استعادة من ترك البرنامج","","left","السلام عليكم {اسم_العميل}،\nنفتقدك في {اسم_البرنامج}. إن كانت لديك ملاحظة جعلتك تتوقف فأخبرنا لنحسّن الخدمة، وإن رغبت بالعودة نسهّل عليك ذلك."],
+["مساعدة في التفعيل","","noact","السلام عليكم {اسم_العميل}،\nلاحظت أن اشتراكك في {اسم_البرنامج} لم يُفعَّل بعد. هل واجهتك صعوبة؟ يسعدني مساعدتك الآن."],
+["شكر على التحويل لشخص آخر","","referral","السلام عليكم {اسم_العميل}،\nشكرًا لك على توجيهي للشخص المناسب. سأتواصل معه، وهل تسمح أن أذكر أنك من أرشدني إليه؟"],
+["رسالة لم تصل","","undeliv","السلام عليكم {اسم_العميل}،\nأحاول التواصل معك بخصوص {اسم_البرنامج}. إن كان هذا الرقم غير مناسب فأرجو إرشادي إلى الرقم الأنسب. شكرًا لك."],
+["بعد خسارة الصفقة","","lost","السلام عليكم {اسم_العميل}،\nشكرًا على وقتك سابقًا. إن تغيّرت احتياجاتك مستقبلًا فيسعدني التواصل معك بخصوص {اسم_البرنامج}."]
+];
+function seedTemplates(){if(S.set.seed2)return;const have=new Set(S.templates.map(t=>t.id));
+ SEEDS.forEach(([ti,g,st,tx],i)=>{const id="s_"+st+(g?"_"+g:"");if(!have.has(id))S.templates.push({id,ti,b:"PosBank",pr:"",g,st,lang:"ar",tx,u:0})});S.set.seed2=1}
+function recs(l){return S.templates.filter(t=>(!l.k||!t.g||t.g==(l.k[0]=="d"?"d":"c"))&&(!t.st||t.st==l.s)&&tmatch(t,l)).map(t=>({t,...tstat(t.id),m:t.st==l.s?1:0,lx:ldist(t,l)})).sort((a,b)=>b.m-a.m||a.lx-b.lx||((b.n>=3?b.pc:-1)-(a.n>=3?a.pc:-1))||b.n-a.n).slice(0,4)}
+function recsHtml(l,send){const R=recs(l);if(!R.length)return`<div class="note">لا توجد قوالب مناسبة لمرحلة «${esc(sn(l.s))}». أضف قالبًا من تبويب القوالب.</div>`;
+ return `<div class="note" style="margin-top:8px">قوالب مقترحة لمرحلة «${esc(sn(l.s))}» ${send?"":"(الأعلى ردًّا أولًا)"}</div><div class="${send?"chips":""}" style="margin-top:4px">${R.map(x=>`<button class="${send?"chip":"btn2"} ${ui.qtSel&&ui.qtSel.p==l.p&&ui.qtSel.id==x.t.id?"on":""}" data-act="pick" data-p="${l.p}" data-id="${x.t.id}" style="${send?"":"display:block;width:100%;text-align:start;margin-top:6px"}">${x.m?"⭐ ":""}${esc(x.t.ti)}${x.t.dr?" ⚠️مسودة":""}${x.n>=3?` · ردّ ${x.pc}%`:x.m?" · مناسب للمرحلة":""}</button>`).join("")}</div>`}
+const SEEDS2=[
+];
+function seedTemplates2(){if(S.set.seed3)return;const have=new Set(S.templates.map(t=>t.id));
+ S.templates.forEach(t=>{if(t.id.indexOf("s_")==0&&!t.lang)t.lang="ar"});
+ SEEDS2.forEach(([ti,g,st,lang,tx])=>{const id="s_"+st+(g?"_"+g:"")+"_"+lang;if(!have.has(id))S.templates.push({id,ti,b:"PosBank",pr:"",g,st,lang,dr:0,tx,u:0})});S.set.seed3=1}
+
+// ---------- v1.1: Arabic dialects + English CEFR levels
+const SEEDS3=[
+// [title, type, stage, lang, text] : Arabic dialects + English CEFR levels A1-C2
+["ترحيب عميل (مصري)","c","new","ar-eg","السلام عليكم {اسم_العميل}،\nمعاك محمد من {اسم_الشركة}. عندنا برنامج {اسم_البرنامج}، تحب أبعتلك فكرة سريعة عنه؟"],
+["ترحيب موزع (مصري)","d","new","ar-eg","السلام عليكم {اسم_العميل}،\nمعاك محمد من {اسم_الشركة}. بندوّر على شركاء توزيع لـ {اسم_البرنامج}، تحب نتكلم في التعاون؟"],
+["متابعة أولى (مصري)","","sent","ar-eg","السلام عليكم {اسم_العميل}،\nبتابع معاك بخصوص رسالتي عن {اسم_البرنامج}. تحب أبعتلك التفاصيل؟"],
+["متابعة أخيرة (مصري)","","fu3","ar-eg","السلام عليكم {اسم_العميل}،\nدي آخر متابعة مني عشان ما أزعجكش. لو احتجت {اسم_البرنامج} في أي وقت أنا موجود. شكرًا لوقتك."],
+["تذكير تجديد (مصري)","","renew","ar-eg","السلام عليكم {اسم_العميل}،\nاشتراكك في {اسم_البرنامج} قرّب يخلص. تحب نجدده لك عشان الخدمة ماتقفش؟"],
+["ترحيب عميل (خليجي)","c","new","ar-gulf","السلام عليكم {اسم_العميل}،\nأنا محمد من {اسم_الشركة}. عندنا برنامج {اسم_البرنامج}، تبي أرسل لك نبذة سريعة عنه؟"],
+["ترحيب موزع (خليجي)","d","new","ar-gulf","السلام عليكم {اسم_العميل}،\nأنا محمد من {اسم_الشركة}. نبي شركاء توزيع لـ {اسم_البرنامج}، يناسبك نتكلم عن التعاون؟"],
+["متابعة أولى (خليجي)","","sent","ar-gulf","السلام عليكم {اسم_العميل}،\nأتابع معك بخصوص رسالتي عن {اسم_البرنامج}. تبي أرسل لك التفاصيل؟"],
+["متابعة أخيرة (خليجي)","","fu3","ar-gulf","السلام عليكم {اسم_العميل}،\nهذي آخر متابعة مني عشان ما أزعجك. إذا احتجت {اسم_البرنامج} أنا حاضر في أي وقت. شكرًا على وقتك."],
+["تذكير تجديد (خليجي)","","renew","ar-gulf","السلام عليكم {اسم_العميل}،\nاشتراكك في {اسم_البرنامج} قارب على الانتهاء. تبي نجدده لك عشان ما تتوقف الخدمة؟"],
+["ترحيب عميل (شامي)","c","new","ar-lev","مرحبا {اسم_العميل}،\nأنا محمد من {اسم_الشركة}. عنا برنامج {اسم_البرنامج}، بتحب أبعتلك نبذة سريعة عنه؟"],
+["ترحيب موزع (شامي)","d","new","ar-lev","مرحبا {اسم_العميل}،\nأنا محمد من {اسم_الشركة}. عم ندوّر على شركاء توزيع لـ {اسم_البرنامج}، بيناسبك نحكي عن التعاون؟"],
+["متابعة أولى (شامي)","","sent","ar-lev","مرحبا {اسم_العميل}،\nعم تابع معك بخصوص رسالتي عن {اسم_البرنامج}. بتحب أبعتلك التفاصيل؟"],
+["متابعة أخيرة (شامي)","","fu3","ar-lev","مرحبا {اسم_العميل}،\nهي آخر متابعة مني حتى ما أزعجك. إذا احتجت {اسم_البرنامج} أنا جاهز بأي وقت. شكرًا لوقتك."],
+["تذكير تجديد (شامي)","","renew","ar-lev","مرحبا {اسم_العميل}،\nاشتراكك بـ {اسم_البرنامج} قرّب يخلص. بتحب نجدده لك حتى ما تتوقف الخدمة؟"],
+["ترحيب عميل (مغاربي)","c","new","ar-mag","السلام عليكم {اسم_العميل}،\nأنا محمد من {اسم_الشركة}. عندنا برنامج {اسم_البرنامج}، واش تحب نبعثلك نبذة قصيرة عليه؟"],
+["ترحيب موزع (مغاربي)","d","new","ar-mag","السلام عليكم {اسم_العميل}،\nأنا محمد من {اسم_الشركة}. كنقلبو على شركاء توزيع لـ {اسم_البرنامج}، واش يناسبك نهدرو على التعاون؟"],
+["متابعة أولى (مغاربي)","","sent","ar-mag","السلام عليكم {اسم_العميل}،\nنتابع معاك بخصوص رسالتي على {اسم_البرنامج}. واش تحب نبعثلك التفاصيل؟"],
+["متابعة أخيرة (مغاربي)","","fu3","ar-mag","السلام عليكم {اسم_العميل}،\nهاذي آخر متابعة مني باش ما نزعجكش. إذا احتجت {اسم_البرنامج} أنا موجود في أي وقت. شكرًا على وقتك."],
+["تذكير تجديد (مغاربي)","","renew","ar-mag","السلام عليكم {اسم_العميل}،\nاشتراكك في {اسم_البرنامج} قرب يسالي. واش تحب نجددوه باش ما توقفش الخدمة؟"],
+["Welcome (customer) · A1","c","new","en-a1","Hello {name}! I am Mohamed from {company}. We have {program}. Can I send you a short message?"],
+["Welcome (customer) · A2","c","new","en-a2","Hello {name}! My name is Mohamed. I work at {company}. We have a program called {program}. Can I tell you about it?"],
+["Welcome (customer) · B1","c","new","en-b1","Hello {name}, this is Mohamed from {company}. We offer {program}. Would you like me to send you a short summary?"],
+["Welcome (customer) · B2","c","new","en-b2","Hello {name}, this is Mohamed from {company}. We provide {program}, and I think it could help your business. May I share a brief overview with you?"],
+["Welcome (customer) · C1","c","new","en-c1","Good day {name}, this is Mohamed from {company}. We specialise in {program}, which may suit your business well. Would you be open to a brief overview?"],
+["Welcome (customer) · C2","c","new","en-c2","Good day {name}. Mohamed here, from {company}. We offer {program}, a solution I believe would complement your operations nicely. I would be delighted to walk you through it at your convenience."],
+["Welcome (distributor) · A1","d","new","en-a1","Hello {name}! I am Mohamed from {company}. We want partners to sell {program}. Can we talk?"],
+["Welcome (distributor) · A2","d","new","en-a2","Hello {name}! My name is Mohamed from {company}. We look for partners to sell {program}. Can we talk about it?"],
+["Welcome (distributor) · B1","d","new","en-b1","Hello {name}, this is Mohamed from {company}. We are looking for distribution partners for {program}. Can we talk about working together?"],
+["Welcome (distributor) · B2","d","new","en-b2","Hello {name}, this is Mohamed from {company}. We are expanding our distribution network for {program}, and I would like to discuss a possible partnership with you."],
+["Welcome (distributor) · C1","d","new","en-c1","Good day {name}, this is Mohamed from {company}. We are currently seeking distribution partners for {program}, and I would welcome the chance to explore a collaboration."],
+["Welcome (distributor) · C2","d","new","en-c2","Good day {name}. Mohamed here, from {company}. We are cultivating a select network of distribution partners for {program}, and I would be glad to discuss how a partnership might benefit us both."],
+["Follow-up 1 · A1","","sent","en-a1","Hello {name}! I sent you a message about {program}. Do you want the details?"],
+["Follow-up 1 · A2","","sent","en-a2","Hello {name}! I sent you a message before about {program}. Do you want to see the details?"],
+["Follow-up 1 · B1","","sent","en-b1","Hello {name}, I am following up on my last message about {program}. Would you like me to send the details?"],
+["Follow-up 1 · B2","","sent","en-b2","Hello {name}, I wanted to follow up on my previous message about {program}. Shall I send you the details so you can review them?"],
+["Follow-up 1 · C1","","sent","en-c1","Good day {name}, I am following up on my earlier message regarding {program}. May I send you the details for your consideration?"],
+["Follow-up 1 · C2","","sent","en-c2","Good day {name}. I wished to follow up on my earlier note about {program}. Might I forward the particulars for your consideration?"],
+["Follow-up 2 · A1","","fu2","en-a1","Hello {name}! Did you get my message about {program}? Tell me a good time."],
+["Follow-up 2 · A2","","fu2","en-a2","Hello {name}! Did you see my message about {program}? If you are busy, tell me a good time to write."],
+["Follow-up 2 · B1","","fu2","en-b1","Hello {name}, I wanted to check that you received my message about {program}. If you are busy, please tell me when I can contact you."],
+["Follow-up 2 · B2","","fu2","en-b2","Hello {name}, I just wanted to make sure my message about {program} reached you. If the timing is not right, please let me know when would suit you better."],
+["Follow-up 2 · C1","","fu2","en-c1","Good day {name}, I wanted to ensure that my message regarding {program} reached you. Should the timing be inconvenient, please let me know when I may reconnect."],
+["Follow-up 2 · C2","","fu2","en-c2","Good day {name}. I trust my earlier message regarding {program} reached you. If the timing is inopportune, do let me know when it would be more suitable to reconnect."],
+["Final follow-up · A1","","fu3","en-a1","Hello {name}! This is my last message, so I do not bother you. If you want {program} later, I am here. Thank you!"],
+["Final follow-up · A2","","fu3","en-a2","Hello {name}! This is my last message. I do not want to bother you. If you want {program} later, write to me. Thank you!"],
+["Final follow-up · B1","","fu3","en-b1","Hello {name}, this is my last follow-up so I do not disturb you. If you become interested in {program}, I am here to help. Thank you for your time."],
+["Final follow-up · B2","","fu3","en-b2","Hello {name}, this will be my final follow-up, as I do not wish to disturb you. Should you become interested in {program} in the future, I will be glad to help. Thank you for your time."],
+["Final follow-up · C1","","fu3","en-c1","Good day {name}, this is my final follow-up, as I would not wish to impose. Should your interest in {program} change, I remain at your disposal. Thank you for your time."],
+["Final follow-up · C2","","fu3","en-c2","Good day {name}. This shall be my final note, as I would not wish to intrude. Should {program} become relevant to you, I remain entirely at your disposal. Thank you for your time and consideration."],
+["Re-engage after no reply · A1","","noreply","en-a1","Hello {name}! I write again about {program}. Are you still interested?"],
+["Re-engage after no reply · A2","","noreply","en-a2","Hello {name}! I am writing again about {program}. Maybe you were busy before. Are you still interested?"],
+["Re-engage after no reply · B1","","noreply","en-b1","Hello {name}, I am reaching out again about {program}. Maybe the last time was not good for you. Are you still interested in the details?"],
+["Re-engage after no reply · B2","","noreply","en-b2","Hello {name}, I am getting in touch again about {program}, as the timing may not have suited you before. Are you still interested in learning more?"],
+["Re-engage after no reply · C1","","noreply","en-c1","Good day {name}, I am reaching out once more regarding {program}, as my earlier message may have arrived at an inconvenient moment. Might you still be interested in the details?"],
+["Re-engage after no reply · C2","","noreply","en-c2","Good day {name}. I take the liberty of writing again regarding {program}, my earlier message having perhaps arrived at an inopportune moment. Might it still hold some interest for you?"],
+["Sending details · A1","","interested","en-a1","Hello {name}! Thank you. I send you the details now. Do you have questions?"],
+["Sending details · A2","","interested","en-a2","Hello {name}! Thank you for your interest in {program}. I will send you the details now. You can ask me any question."],
+["Sending details · B1","","interested","en-b1","Hello {name}, thank you for your interest in {program}. I will send you the details now. We can also have a short call to answer your questions."],
+["Sending details · B2","","interested","en-b2","Hello {name}, thank you for your interest in {program}. I will send you the full details shortly, and I would be happy to arrange a short call to answer any questions you may have."],
+["Sending details · C1","","interested","en-c1","Good day {name}, thank you for your interest in {program}. I shall send the details shortly, and would be glad to arrange a brief call to address any questions."],
+["Sending details · C2","","interested","en-c2","Good day {name}. Thank you kindly for your interest in {program}. I shall forward the full particulars presently, and would be delighted to arrange a call to address any queries you may have."],
+["Quote follow-up · A1","","quote","en-a1","Hello {name}! I sent you the price for {program}. Do you have questions?"],
+["Quote follow-up · A2","","quote","en-a2","Hello {name}! I sent you the price for {program} before. Do you have any questions about it?"],
+["Quote follow-up · B1","","quote","en-b1","Hello {name}, I am following up on the price I sent for {program}. Do you have any questions about it?"],
+["Quote follow-up · B2","","quote","en-b2","Hello {name}, I wanted to follow up on the quotation I sent for {program}. Please let me know if you have any questions or would like me to adjust anything."],
+["Quote follow-up · C1","","quote","en-c1","Good day {name}, I am following up on the quotation I submitted for {program}. Please let me know if you have any questions or require any adjustments."],
+["Quote follow-up · C2","","quote","en-c2","Good day {name}. I wished to follow up on the quotation submitted for {program}. Should you have any queries, or wish to see any adjustments, I would be most happy to oblige."],
+["Thank you for subscribing · A1","","bought","en-a1","Hello {name}! Thank you for {program}. If you need help, we are here."],
+["Thank you for subscribing · A2","","bought","en-a2","Hello {name}! Thank you for choosing {program}. If you need help to start, we are here for you."],
+["Thank you for subscribing · B1","","bought","en-b1","Hello {name}, thank you for choosing {program}. If you need any help getting started, our team is here for you."],
+["Thank you for subscribing · B2","","bought","en-b2","Hello {name}, thank you for choosing {program}. We are delighted to have you with us, and our team is ready to help whenever you need it."],
+["Thank you for subscribing · C1","","bought","en-c1","Good day {name}, thank you for choosing {program}. We are delighted to have you on board, and our team stands ready to assist you at any stage."],
+["Thank you for subscribing · C2","","bought","en-c2","Good day {name}. Thank you most sincerely for choosing {program}. It is a pleasure to welcome you, and our team remains at your service throughout."],
+["Renewal reminder · A1","","renew","en-a1","Hello {name}! Your {program} will end soon. Do you want to renew?"],
+["Renewal reminder · A2","","renew","en-a2","Hello {name}! Your {program} subscription will end soon. Do you want us to renew it so it does not stop?"],
+["Renewal reminder · B1","","renew","en-b1","Hello {name}, your {program} subscription is due for renewal soon. Would you like us to arrange it so your service is not interrupted?"],
+["Renewal reminder · B2","","renew","en-b2","Hello {name}, your {program} subscription is coming up for renewal. Would you like us to take care of it so that your service continues without interruption?"],
+["Renewal reminder · C1","","renew","en-c1","Good day {name}, your {program} subscription is due for renewal shortly. Would you like us to arrange the renewal so that your service continues uninterrupted?"],
+["Renewal reminder · C2","","renew","en-c2","Good day {name}. Your {program} subscription approaches its renewal date. Might we arrange the renewal on your behalf, so that your service continues without interruption?"],
+["Win-back (did not renew) · A1","","norenew","en-a1","Hello {name}! You did not renew {program}. Is there a problem? We can help."],
+["Win-back (did not renew) · A2","","norenew","en-a2","Hello {name}! We saw you did not renew {program}. Is there a problem? We want to help you."],
+["Win-back (did not renew) · B1","","norenew","en-b1","Hello {name}, we noticed your {program} subscription was not renewed. Is there anything we can fix? Your feedback matters to us."],
+["Win-back (did not renew) · B2","","norenew","en-b2","Hello {name}, we noticed that your {program} subscription was not renewed. If there is anything we could have done better, we would really value your feedback."],
+["Win-back (did not renew) · C1","","norenew","en-c1","Good day {name}, we noticed that your {program} subscription lapsed. If there is anything we could improve, we would greatly value your feedback."],
+["Win-back (did not renew) · C2","","norenew","en-c2","Good day {name}. We observed that your {program} subscription has lapsed. Should there be anything we might have done better, your candid feedback would be most valued."],
+["Thanks for the referral · A1","","referral","en-a1","Hello {name}! Thank you. I will write to the other person. Can I say you sent me?"],
+["Thanks for the referral · A2","","referral","en-a2","Hello {name}! Thank you for the other contact. I will write to that person. Can I say you told me?"],
+["Thanks for the referral · B1","","referral","en-b1","Hello {name}, thank you for pointing me to the right person. I will contact them. May I mention that you referred me?"],
+["Thanks for the referral · B2","","referral","en-b2","Hello {name}, thank you for directing me to the right person. I will get in touch with them shortly. May I mention that you referred me?"],
+["Thanks for the referral · C1","","referral","en-c1","Good day {name}, thank you for directing me to the appropriate person. I shall contact them shortly. May I mention that you referred me?"],
+["Thanks for the referral · C2","","referral","en-c2","Good day {name}. Many thanks for directing me to the appropriate contact. I shall reach out presently. May I mention that the introduction came from you?"],
+["Message not delivered · A1","","undeliv","en-a1","Hello {name}! I try to write to you about {program}. If this number is wrong, please tell me."],
+["Message not delivered · A2","","undeliv","en-a2","Hello {name}! I am trying to reach you about {program}. If this is not the right number, please tell me."],
+["Message not delivered · B1","","undeliv","en-b1","Hello {name}, I am trying to reach you about {program}. If this number is not suitable, please tell me the best way to contact you."],
+["Message not delivered · B2","","undeliv","en-b2","Hello {name}, I have been trying to reach you regarding {program}. If this number is not suitable, please let me know the best way to contact you."],
+["Message not delivered · C1","","undeliv","en-c1","Good day {name}, I have been attempting to reach you regarding {program}. If this number is unsuitable, kindly let me know the best way to contact you."],
+["Message not delivered · C2","","undeliv","en-c2","Good day {name}. I have been endeavouring to reach you regarding {program}. Should this number be unsuitable, I would be grateful if you could suggest a better means of contact."]
+];
+function seedTemplates3(){if(S.set.seed4)return;const have=new Set(S.templates.map(t=>t.id));
+ SEEDS3.forEach(([ti,g,st,lang,tx])=>{const id="s_"+st+(g?"_"+g:"")+"_"+lang;if(!have.has(id))S.templates.push({id,ti,b:"PosBank",pr:"",g,st,lang,dr:0,tx,u:0})});S.set.seed4=1}
+// ---------- sheet import (CSV / Excel / pasted rows)
+function parseCSV(t){t=t.replace(/^\ufeff/,"");const first=t.split(/\r?\n/)[0]||"",del=[",",";","\t","|"].map(d=>[d,first.split(d).length]).sort((a,b)=>b[1]-a[1])[0][0];
+ const rows=[];let row=[],cur="",q=false;for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c=='"'){if(t[i+1]=='"'){cur+='"';i++}else q=false}else cur+=c}
+  else if(c=='"')q=true;else if(c==del){row.push(cur);cur=""}else if(c=="\n"||c=="\r"){if(c=="\r"&&t[i+1]=="\n")i++;row.push(cur);rows.push(row);row=[];cur=""}else cur+=c}
+ if(cur!==""||row.length){row.push(cur);rows.push(row)}return rows.filter(r=>r.some(x=>String(x).trim()))}
+const PH=/\+?[\d\u0660-\u0669][\d\s\-().\u0660-\u0669]{6,}/;
+function guessMap(rows){const n=Math.max(...rows.slice(0,30).map(r=>r.length)),map=Array(n).fill(""),hdr=rows[0]||[];
+ const H=(i)=>String(hdr[i]||"").toLowerCase();
+ let hasHdr=hdr.some(c=>/اسم|name|هاتف|phone|mobile|موبايل|رقم|whats|عنوان|address|ملاحظ|note/i.test(c));
+ const body=rows.slice(hasHdr?1:0,31);
+ for(let i=0;i<n;i++){const h=H(i);
+  if(/هاتف|phone|mobile|موبايل|جوال|واتس|whats|tel|رقم/.test(h)&&!map.includes("p"))map[i]="p";
+  else if(/عنوان|address|منطقة|مدينة|city/.test(h))map[i]="a";
+  else if(/ملاحظ|note|comment/.test(h))map[i]="o";
+  else if(/اسم|name|شركة|company|مطعم|محل/.test(h)&&!map.includes("n"))map[i]="n"}
+ if(!map.includes("p")){let best=-1,bs=0;for(let i=0;i<n;i++){const v=body.map(r=>String(r[i]||"")).filter(Boolean);if(!v.length)continue;const s=v.filter(x=>PH.test(x)&&x.replace(/\D/g,"").length>=8).length/v.length;if(s>bs){bs=s;best=i}}if(best>=0&&bs>=.5)map[best]="p"}
+ if(!map.includes("n")){const i=map.findIndex((m,j)=>!m&&j!=map.indexOf("p"));if(i>=0)map[i]="n"}
+ return{map,hasHdr}}
+function addRows(rows,map,k,g,cc,st){const r={a:0,d:0,x:0,f:0,b:0,ds:0},pi=map.indexOf("p");if(pi<0)return null;
+ rows.forEach(row=>{const pv=String(row[pi]==null?"":row[pi]);const m=pv.match(PH);if(!m){r.x++;return}
+  const n=norm(m[0],cc);if(!n.ok){r.x++;return}
+  if(blk(n.phone)){r.b++;return}
+  const ex=S.leads.find(l=>l.p==n.phone);if(ex){r.d++;if(ex.s!="new"||ex.l)r.ds++;return}
+  const pick=c=>map.map((x,i)=>x==c?String(row[i]==null?"":row[i]).trim():"").filter(Boolean);
+  const land=n.type=="FIXED_LINE";if(land)r.f++;
+  S.leads.unshift({n:pick("n").join(" - "),a:pick("a").join(" - "),o:pick("o").join(" - "),p:n.phone,c:n.country,t:n.type,s:land?"nowa":(st||"new"),k:k||"",g:g||"",l:"",f:"",u:Date.now()});r.a++});
+ save();return r}
+async function readFile(f){const nm=f.name.toLowerCase();
+ if(/\.(xlsx|xls|xlsm|ods)$/.test(nm)){if(!window.XLSX)throw new Error("مكتبة إكسيل غير محمّلة. احفظ الملف بصيغة CSV ثم ارفعه.");
+  const wb=XLSX.read(await f.arrayBuffer(),{type:"array"}),ws=wb.Sheets[wb.SheetNames[0]];return XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:""}).filter(r=>r.some(x=>String(x).trim()))}
+ return parseCSV(await f.text())}
+function startImport(rows,fn){const g=guessMap(rows);ui.sheet={t:"imp"};ui.imp={rows,fn:fn||"",hdr:g.hasHdr,map:g.map,k:"",g:"",cc:S.set.cc,res:null}}
+// ---------- toast
+function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
+// ---------- views
+const NAV=[["home","🏠","الرئيسية"],["today","📅","اليوم"],["send","📨","إرسال"],["contacts","👥","جهات الاتصال"],["tpl","📝","القوالب"],["find","🔎","بحث"]];
+const hdr=(small,h)=>`<div class="top"><div><small>${small}</small><h1>${h}</h1></div><button class="gear" data-act="tab" data-k="set" aria-label="الإعدادات">⚙️</button></div>`;
+function vHome(){const L=S.leads.filter(l=>!blk(l.p)),due=S.leads.filter(isFu).length,nw=L.filter(l=>l.s=="new").length,hot=L.filter(l=>sf(l.s).p&&!sf(l.s).x).length;
+ const old=S.leads.length&&(!S.set.exp||Date.now()-S.set.exp>6048e5),d=new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"});
+ const lim=+S.set.lim||40,total=S.leads.length||1;
+ const fun=STG().map(x=>[x,S.leads.filter(l=>l.s==x.k).length]).filter(([x,n])=>n>0);
+ const ts=S.templates.map(t=>({t,...tstat(t.id)})).filter(x=>x.n>0).sort((a,b)=>b.pc-a.pc).slice(0,3);
+ return hdr(d,"مرحبًا محمد 👋 خطتك اليوم")+`<div class="wrap">${old?`<div class="warnbox">لم تأخذ نسخة احتياطية منذ أكثر من أسبوع. البيانات محفوظة في هذا المتصفح فقط وتضيع إذا مُسحت بيانات الموقع. <button class="btn2" data-act="dl" style="margin-top:6px">تنزيل نسخة الآن</button></div>`:""}
+ <div class="grid"><div class="kpi a" data-act="tab" data-k="send"><b>${fmt(cntAll())}</b><span>أُرسل اليوم</span></div><div class="kpi b" data-act="gofu"><b>${fmt(due)}</b><span>متابعات مستحقة</span></div><div class="kpi c" data-act="gonew"><b>${fmt(nw)}</b><span>بانتظار الإرسال</span></div><div class="kpi d" data-act="gohot"><b>${fmt(hot)}</b><span>مهتمون ومتفاوضون</span></div></div>
+ <div class="card"><h2>الخطوط اليوم <span class="note">الحد ${lim} لكل خط</span></h2>${S.set.lines.filter(x=>!x.off).map(x=>{const n=cntBy(x.n),lm=+x.lim||lim,pc=Math.min(100,Math.round(n/lm*100));return `<div class="line"><span>${esc(x.n)}${x.cc?` <span class="note">${esc(x.cc)}</span>`:""}</span><b>${fmt(n)} / ${fmt(lm)}</b></div><div class="bar"><i class="${n>=lm?"r":n>=lm*.8?"w":""}" style="width:${pc}%"></i></div>`}).join("")}
+ ${S.set.lines.filter(x=>!x.off).some(x=>cntBy(x.n)>=(+x.lim||lim)*.8)?`<div class="warnbox">⚠️ أحد الخطوط اقترب من الحد اليومي أو وصل له.</div>`:""}</div>
+ <div class="card"><h2>مسار العملاء <span class="note">${fmt(S.leads.length)} جهة</span></h2><div class="funnel">${fun.map(([x,n])=>`<div><em title="${esc(x.n)}">${esc(x.n)}</em><span class="bar"><i style="width:${Math.max(3,Math.round(n/total*100))}%"></i></span><b>${fmt(n)}</b></div>`).join("")||`<div class="note">أضف جهات من تبويب جهات الاتصال.</div>`}</div></div>
+ <div class="card"><h2>أفضل القوالب <span class="note">نسبة الرد</span></h2>${ts.map(x=>`<div class="line"><span>${esc(x.t.ti)}</span><b>${fmt(x.pc)}٪</b></div><div class="bar"><i style="width:${x.pc}%"></i></div>`).join("")||`<div class="note">تظهر بعد إرسال رسائل بالقوالب.</div>`}</div>
+ <button class="btn" data-act="gostart">ابدأ الإرسال${due?` (${fmt(due)} متابعة أولًا)`:""}</button></div>`}
+function vSend(){const st=S.set.qs,co=S.set.qc||"";let tp,body="";
+ const all=ui.focus?S.leads.filter(l=>l.p==ui.focus):S.leads.filter(l=>(st=="fu"?isFu(l):l.s==st)&&(!co||l.c==co)&&(!S.set.qk||l.k==S.set.qk)&&!blk(l.p));
+ if(st=="fu"&&!ui.focus)all.sort((a,b)=>a.f.localeCompare(b.f));
+ const due=S.leads.filter(isFu).length;let q=all.filter(l=>!ui.skip.includes(l.p));if(!q.length&&all.length){ui.skip=[];q=all}
+ const cs=[...new Set(S.leads.map(l=>l.c).filter(Boolean))],l=q[0];
+ const TL=tsort(S.templates.filter(t=>!t.off&&(!l||!l.k||!t.g||t.g==(l.k[0]=="d"?"d":"c"))&&(!l||!t.st||t.st==l.s)&&(!l||tmatch(t,l))));
+ if(l){const sel=ui.qtSel&&ui.qtSel.p==l.p?TL.find(t=>t.id==ui.qtSel.id):null;tp=sel||TL.find(t=>t.st&&t.st==l.s)||TL.find(t=>t.id==S.set.qt)||TL[0]}
+ ui.CT=tp?tp.id:"";let wn="";const cur=curLn();
+ if(l){const ok=S.set.lines.filter(x=>!x.off&&String(x.cc).toUpperCase().split(/[\s,]+/).includes(l.c));if(ok.length&&!ok.includes(cur))wn=`⚠️ عميل من ${cn(l.c)}: أرسل من ${ok.map(x=>x.n).join(" أو ")}`}
+ if(l&&tp){const k=l.p+tp.id+ui.regen;if(ui.dk!=k){ui.dk=k;ui.draft=fill(tp,l)}
+  const last=(l.h||[]).slice().sort((a,b)=>b.d.localeCompare(a.d))[0],gp=gapLeft();
+  body=`<div class="card"><div class="note">${ui.focus?"عميل محدد · ":""}${fmt(q.length)} في الانتظار</div><div class="row" style="align-items:center"><b style="font-size:17px">${ttl(l)}</b></div>
+  ${l.n?`<div class="ph">+${esc(l.p)}</div>`:""}
+  <div style="margin:6px 0"><span class="tag">${flag(l.c)} ${esc(l.c?cn(l.c):"دولة غير معروفة")}</span>${l.k?`<span class="tag ${l.k}">${KN[l.k]}</span>`:""}${l.g?`<span class="tag">${esc(l.g)}</span>`:""}<span class="st">${esc(sn(l.s))}</span></div>
+  ${l.a?`<div class="note">📍 ${esc(l.a)}</div>`:""}${l.o?`<div class="note">📝 ${esc(l.o)}</div>`:""}${l.lr?`<div class="note">السبب: ${esc(l.lr)}</div>`:""}${l.f?`<div class="note">متابعة: ${esc(l.f)}${l.f<today()?` · متأخرة ${Math.round((new Date(today())-new Date(l.f))/864e5)} يوم`:""}</div>`:""}${last?`<div class="note">آخر تواصل: ${esc(last.d)} · ${esc(LT[last.t]||"")}</div>`:""}
+  ${wn?`<div class="warnbox"><b>${esc(wn)}</b></div>`:""}
+  <div class="msg"><label style="margin-top:0">نص الرسالة (تقدر تعدّله قبل الإرسال)</label><textarea id="msg">${esc(ui.draft)}</textarea></div>
+  <button class="btn" id="sendbtn" data-act="send" data-p="${l.p}" ${gp>0?"disabled":""}>${gp>0?"انتظر "+gp+" ث":"فتح واتساب وإرسال"}</button>
+  <div class="row" style="margin-top:8px"><button class="btn2 p" data-act="copy">📋 نسخ الرسالة</button><button class="btn2" data-act="manual" data-p="${l.p}">✅ تم الإرسال (لصقته يدويًا)</button></div>
+  <div class="note" style="margin-top:4px">«نسخ» لا يغيّر المرحلة ولا العداد. بعد لصق الرسالة في واتساب اضغط «تم الإرسال» لتسجيلها.</div>
+  <div class="row" style="margin-top:8px"><button class="btn2" data-act="regen">🔀 صياغة أخرى</button><button class="btn2" data-act="skip" data-p="${l.p}">تخطي</button><button class="btn2" data-act="int" data-p="${l.p}">مهتم</button></div>
+  <div class="row" style="margin-top:8px"><button class="btn2" data-act="fu" data-d="3" data-p="${l.p}">متابعة بعد ٣ أيام</button><button class="btn2" data-act="fu" data-d="7" data-p="${l.p}">متابعة بعد أسبوع</button><button class="btn2" data-act="openlead" data-p="${l.p}">📋 السجل</button></div>
+  <div class="row" style="margin-top:8px"><button class="btn2 d" data-act="stg" data-s="nowa" data-p="${l.p}">لا يوجد واتساب</button><button class="btn2 d" data-act="stg" data-s="wrong" data-p="${l.p}">رقم خاطئ</button><button class="btn2 d" data-act="stg" data-s="dnc" data-p="${l.p}">لا ترسل له</button></div>
+  <div class="row" style="margin-top:8px"><button class="btn2" data-act="stg" data-s="noreply" data-p="${l.p}">لا رد</button><button class="btn2" data-act="stg" data-s="undeliv" data-p="${l.p}">لم تصل الرسائل</button><button class="btn2" data-act="stg" data-s="referral" data-p="${l.p}">حوّلني لشخص آخر</button></div></div>`}
+ else body=`<div class="card note">${!tp&&l?"لا يوجد قالب مناسب لهذه الجهة أو المرحلة. أضف قالبًا من تبويب القوالب.":!S.templates.length?"أضف قالبًا أولًا من تبويب القوالب.":"لا توجد جهات بهذه الحالة. أضف أرقامًا من تبويب جهات الاتصال."}</div>`;
+ const cl=cur?cur.n:"",n=cntBy(cl),lm=+(cur&&cur.lim)||+S.set.lim||40;
+ return hdr(`الصف: ${fmt(due)} متابعة مستحقة`,"إرسال")+`<div class="wrap"><div class="card">
+  <div class="row"><div><label>الحالة</label><select data-set="qs"><option value="fu" ${st=="fu"?"selected":""}>متابعات اليوم (${due})</option>${stOpts(st)}</select></div>
+  <div><label>الدولة</label><select data-set="qc"><option value="">كل الدول</option>${cs.map(c=>`<option value="${c}" ${c==co?"selected":""}>${flag(c)} ${esc(cn(c))}</option>`).join("")}</select></div>
+  <div><label>الخط المفتوح الآن</label><select data-set="ol">${lnOn().map(([x,i])=>`<option value="${i}" ${x===curLn()?"selected":""}>${esc(x.n)} (${cntBy(x.n)})</option>`).join("")}</select></div>
+  <div><label>نوع الجهة</label>${so('data-set="qk"',KO(),S.set.qk,"كل الأنواع")}</div>
+  <div><label>القالب</label><select data-act="qt">${TL.map(t=>`<option value="${t.id}" ${tp&&t.id==tp.id?"selected":""}>${esc(t.ti)}</option>`).join("")}</select></div></div>
+  ${l?recsHtml(l,true):""}
+  <div class="note" style="margin-top:8px">أُرسل اليوم: <b>${fmt(cntAll())}</b> ${Object.entries(S.set.cnt&&S.set.cnt.d==today()?S.set.cnt.by:{}).map(([c,k])=>`<span class="tag ${k>=lm?"warn":""}">${esc(c)}: ${k}</span>`).join("")}</div>
+  ${n>=lm?`<div class="warnbox"><b>⚠️ الخط «${esc(cl)}» وصل للحد اليومي (${n}/${lm}). يُفضّل التوقف أو تغيير الخط.</b></div>`:n>=lm*.8?`<div class="warnbox"><b>⚠️ الخط «${esc(cl)}» اقترب من الحد اليومي (${n}/${lm}).</b></div>`:""}
+  ${due&&st!="fu"&&!ui.focus?`<div class="okbox"><b>📅 لديك ${due} متابعة مستحقة اليوم</b> <button class="btn2 p" data-act="gofu" style="margin-inline-start:8px">عرض المتابعات</button></div>`:""}
+  ${ui.focus?`<button class="btn2" data-act="unfocus" style="margin-top:6px">عودة للصف</button>`:""}</div>`+body+`</div>`}
+function hits(l){const q=nq(ui.sq).trim();if(!q)return[];const dq=q.replace(/\D/g,"").replace(/^0+/,"");return Object.keys(FN).filter(k=>k=="p"?(dq.length>=3&&l.p.includes(dq)):k=="nt"?nq(ntTxt(l)).includes(q):nq(l[k]).includes(q))}
+const nq=s=>String(s||"").toLowerCase().replace(/[\u064B-\u065F\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[\u0660-\u0669]/g,d=>d.charCodeAt(0)-1632);
+const FN={n:"الاسم",p:"الهاتف",a:"العنوان",o:"الملاحظات",nt:"سجل الملاحظات"};
+function vContacts(){const ls=S.set.ls||"",lk=S.set.lk||"",lgp=S.set.pf||"";
+ const tf=S.set.tf||"",lnf=S.set.ln||"",B=S.leads.filter(l=>(!tf||(l.tg||[]).includes(tf))&&(!ls||l.s==ls)&&(!lk||l.k==lk)&&(!lgp||l.g==lgp)&&(!lnf||leadLang(l)==lnf)),H=new Map(B.map(l=>[l.p,hits(l)])),M=ui.sq.trim()?B.filter(l=>H.get(l.p).length):B,cnt={n:0,p:0,a:0,o:0,nt:0};
+ M.forEach(l=>H.get(l.p).forEach(k=>cnt[k]++));const F=ui.sc&&ui.sq.trim()?M.filter(l=>H.get(l.p).includes(ui.sc)):M;ui.CF=F;const L=F.slice(0,ui.more);
+ return hdr(fmt(S.leads.length)+" جهة","جهات الاتصال")+`<div class="wrap"><div class="card"><input id="sq" type="search" value="${esc(ui.sq)}" placeholder="ابحث بالاسم أو الرقم أو العنوان أو الملاحظات">
+ ${ui.sq.trim()?`<div style="margin:6px 0"><span class="note">نتائج البحث: ${M.length} من ${B.length} ·</span> ${Object.keys(FN).map(k=>`<button class="chip ${ui.sc==k?"on":""}" data-act="sc" data-k="${k}">${FN[k]} (${cnt[k]})</button>`).join("")}${ui.sc?`<button class="chip" data-act="sc" data-k="">الكل</button>`:""}</div>`:""}
+ <div class="chips" style="margin-top:8px"><button class="chip ${!lk?"on":""}" data-act="lk" data-k="">الكل</button>${KO().map(([k,v])=>`<button class="chip ${lk==k?"on":""}" data-act="lk" data-k="${k}">${v}</button>`).join("")}</div>
+ ${S.set.tags.length?`<div class="chips" style="margin-top:6px"><button class="chip" data-act="tgnew">＋ نشاط جديد</button>${S.set.tags.filter(t=>!t.off).map(t=>`<button class="chip ${tf==t.k?"on":""}" data-act="tgf" data-k="${t.k}">🏷 ${esc(t.n)}</button>`).join("")}</div>`:`<div class="chips" style="margin-top:6px"><button class="chip" data-act="tgnew">＋ نشاط جديد</button></div>`}
+ <div class="row"><div><select data-set="ls"><option value="">كل المراحل</option>${stOpts(ls)}</select></div><div>${so('data-set="pf"',PO(),lgp,"كل البرامج")}</div><div><select data-set="ln">${lgOpts(lnf,"كل اللغات")}</select></div></div>
+ <details><summary>تطبيق جماعي على النتائج الظاهرة (${F.length})</summary><div class="row"><div><label>تعيين النوع</label>${so('id="bk"',KO(),"","—")}</div><div><label>تعيين البرنامج</label>${so('id="bg"',PO(),"","—")}</div><div><label>تعيين المرحلة</label><select id="bs">${stOpts("","—")}</select></div><div><label>إضافة وسم</label>${so('id="btg"',S.set.tags.filter(t=>!t.off).map(t=>[t.k,t.n]),"","—")}</div></div><button class="btn2 p" data-act="bulk" style="margin-top:8px">تطبيق على ${F.length}</button></details>
+ ${ui.note?`<div class="okbox">${esc(ui.note)}</div>`:""}</div>
+ <div class="row" style="margin-bottom:12px"><button class="btn2 p" data-act="addsheet">➕ إضافة أرقام</button><button class="btn2" data-act="rpt">📊 تقرير</button><button class="btn2" data-act="dups">🔁 المكرر</button><button class="btn2 p" data-act="ocr">📷 من لقطة شاشة</button><button class="btn2" data-act="impfile">📥 استيراد شيت</button></div>
+ <div class="card" style="padding:4px 14px">${L.map(l=>`<div class="item" data-act="openlead" data-p="${l.p}"><div class="av">${l.n?esc(l.n[0]):"#"}</div><div class="m"><b>${ttl(l)}</b><small>${l.n?`<bdi dir="ltr">+${esc(l.p)}</bdi>`:""}${l.g?" · "+esc(l.g):""}${(l.tg||[]).map(k=>" · 🏷"+esc(tgN(k))).join("")}${l.f?" · 📅"+esc(l.f):""}${H.get(l.p).length?" · "+H.get(l.p).map(k=>FN[k]).join("،"):""}</small></div><div style="text-align:end">${l.k?`<span class="tag ${l.k}">${KN[l.k]}</span><br>`:""}<span class="st">${esc(sn(l.s))}${(l.h||[]).length?" · 📋"+l.h.length:""}</span></div></div>`).join("")||`<div class="note" style="padding:12px 0">لا توجد جهات بهذه المعايير.</div>`}${F.length>L.length?`<button class="btn2" data-act="more" style="width:100%;margin:8px 0">عرض المزيد (${F.length-L.length})</button>`:""}</div></div>`}
+function vTpl(){const e=S.templates.find(t=>t.id==S.set.te);
+ return hdr("اكتب قوالبك بنفسك","القوالب")+`<div class="wrap"><div class="card"><h2>${e?"تعديل قالب":"قالب جديد"}</h2>
+ <label>عنوان القالب</label><input id="ti" value="${esc(e&&e.ti)}">
+ <div class="row"><div><label>اسم الشركة</label><input id="tb" value="${esc(e&&e.b)}"></div><div><label>اسم البرنامج (الافتراضي)</label><input id="tp" value="${esc(e&&e.pr)}"></div></div>
+ <div class="row"><div><label>موجّه إلى</label><select id="tg">${[["","كل الجهات"],["c","العملاء"],["d","الموزعين"]].map(([k,v])=>`<option value="${k}" ${e&&(e.g||"")==k?"selected":""}>${v}</option>`).join("")}</select></div>
+ <div><label>المرحلة المناسبة</label><select id="ts">${stOpts(e&&e.st,"أي مرحلة")}</select></div><div><label>اللغة</label><select id="tl">${lgOpts(e&&e.lang,"أي لغة")}</select></div></div>
+ <div class="row"><div><label>ترتيب اللغتين في الرسالة</label><select id="tor">${[["","تبديل تلقائي (مرة عربي أولًا ومرة إنجليزي أولًا)"],["a","العربي أولًا دائمًا"],["e","الإنجليزي أولًا دائمًا"],["n","ثابت كما كُتب"]].map(([k,v])=>`<option value="${k}" ${e&&(e.ord||"")==k?"selected":""}>${v}</option>`).join("")}</select></div></div>
+ <label class="sw"><input type="checkbox" id="td" ${e&&e.dr?"checked":""}> مسودة تحتاج مراجعة لغوية</label>
+ <label>نص الرسالة</label><textarea id="tx">${esc(e&&e.tx)}</textarea>
+ <div class="note" style="margin:6px 0">المتغيرات: {اسم_العميل} {اسم_الشركة} {اسم_البرنامج}. الاسم اختياري: إن كانت الجهة بلا اسم يُحذف {اسم_العميل} تلقائيًا من التحية، ويمكنك كتابة صيغة شرطية: {الاسم?نص مع {الاسم}|نص بدون اسم}. التنويع: {تحب|تود|ترغب} يختار أحدها عشوائيًا في كل رسالة. إن حددت مرحلة فسيُقترح القالب تلقائيًا لجهات هذه المرحلة. البرنامج المسجّل للجهة يتقدّم على الافتراضي.</div>
+ <div class="msg" id="prev" style="display:none"></div>
+ <div class="row"><button class="btn2 p" data-act="tsave">حفظ القالب</button><button class="btn2" data-act="tprev">👁 معاينة</button><button class="btn2" data-act="tcopy" data-n="1">📋 نسخ (مع اسم)</button><button class="btn2" data-act="tcopy">📋 نسخ (بدون اسم)</button>${e?`<button class="btn2" data-act="tnew">قالب جديد</button>`:""}</div></div>
+ <div class="card"><h2>القوالب المحفوظة (${S.templates.filter(t=>!t.off).length})</h2>${S.templates.some(t=>t.off)?`<label class="sw"><input type="checkbox" data-act="toff" ${ui.toff?"checked":""}> إظهار القوالب المعطّلة (${S.templates.filter(t=>t.off).length})</label>`:""}<div class="row" style="align-items:center;margin:6px 0"><span class="note">ترتيب القوالب:</span><button class="btn2 ${S.set.to!="u"?"p":""}" data-act="tord" data-v="m">يدوي</button><button class="btn2 ${S.set.to=="u"?"p":""}" data-act="tord" data-v="u">الأكثر استخدامًا</button></div><div class="note">${S.set.to=="u"?"مرتّبة حسب عدد مرات الإرسال، والقوالب المثبّتة 📌 أولًا. للترتيب اليدوي اختر «يدوي».":"رتّب بالأسهم ▲▼ أو ثبّت القالب المهم 📌 ليظهر أولًا."}</div>${tsort(S.templates.filter(t=>ui.toff||!t.off)).map((t,ix,ar)=>{const q=tstat(t.id);return `<div class="tpl"${offCls(t)}><div class="row" style="align-items:center"><div><b>${esc(t.ti)}</b><div class="note">${esc(t.b)} · ${esc(t.pr)}${t.g?" · "+(t.g=="d"?"للموزعين":"للعملاء"):""}${t.st?" · "+esc(sn(t.st)):""}${t.lang?" · "+esc(LANGS[t.lang]||t.lang):""}${t.dr?" · ⚠️ مسودة تحتاج مراجعة لغوية":""}</div>${t.nt?`<div class="note">📝 ${esc(t.nt)}</div>`:""}<div class="note">📊 أُرسل ${q.n} · ردّ ${q.r}${q.n?` (${q.pc}%)`:""} · إيجابي ${q.p}</div></div><div class="fix"><button class="btn2${t.pin?" p":""}" data-act="tpin" data-id="${t.id}" aria-label="تثبيت">${t.pin?"📌":"📍"}</button>${S.set.to!="u"&&ix>0&&!!ar[ix-1].pin==!!t.pin?`<button class="btn2" data-act="tmv" data-d="-1" data-id="${t.id}" aria-label="أعلى">▲</button>`:""}${S.set.to!="u"&&ix<ar.length-1&&!!ar[ix+1].pin==!!t.pin?`<button class="btn2" data-act="tmv" data-d="1" data-id="${t.id}" aria-label="أسفل">▼</button>`:""} <button class="btn2" data-act="tedit" data-id="${t.id}">تعديل</button> ${togBtn("tp",t.id,t.off)} <button class="btn2 d" data-act="tdel" data-id="${t.id}" aria-label="حذف">✕</button></div></div></div>`}).join("")}</div>
+ <div class="card"><h2>استيراد قوالب</h2><div class="note">ألصق نص JSON أو اختر ملفًا. الشكل: [{"ti":"العنوان","tx":"النص","g":"c أو d","st":"مفتاح المرحلة","b":"الشركة","pr":"البرنامج"}]. الإحصائيات تُحسب للرسائل المرسلة من هذا الإصدار فقط.</div><textarea id="timp" style="min-height:70px"></textarea><input type="file" id="tfile" accept=".json,.txt" style="margin:6px 0"><div class="row"><button class="btn2 p" data-act="timp">استيراد القوالب</button><button class="btn2" data-act="texp">تنزيل قوالبي JSON</button><button class="btn2" data-act="tshare">📤 مشاركة قوالبي</button></div>${ui.note&&ui.tab=="tpl"?`<div class="okbox">${esc(ui.note)}</div>`:""}</div></div>`}
+const ACT=["مطاعم","كافيهات","مخابز وحلويات","سوبرماركت","بقالة","صيدليات","محلات ملابس","مغاسل ملابس","صالونات","ورش وقطع غيار","شركات توزيع","موزع أنظمة نقاط بيع","وكيل برامج محاسبة"];
+function vFind(){const f=S.set.fd||(S.set.fd={a:"مطاعم",c:"EG",city:"",x:""}),act=f.x||f.a,cy=cn(f.c),ct=f.city;
+ const qs=[[`${act} ${ct} ${cy} واتساب`.replace(/ +/g," ").trim(),"g","Google"],[`${act} ${ct} ${cy} رقم الهاتف`.replace(/ +/g," ").trim(),"g","Google"],[`${act} ${ct} ${cy}`.replace(/ +/g," ").trim(),"m","Maps"],[`${act} ${ct} ${cy} عنوان وتليفون`.replace(/ +/g," ").trim(),"g","Google"]];
+ return hdr("شركات وموزعون محتملون","بحث عن عملاء")+`<div class="wrap"><div class="card"><h2>ابنِ بحثك</h2><div class="row"><div><label>النشاط</label><select data-fd="a">${ACT.map(x=>`<option ${x==f.a?"selected":""}>${x}</option>`).join("")}</select></div><div><label>الدولة</label><select data-fd="c">${CC.map(c=>`<option value="${c}" ${c==f.c?"selected":""}>${flag(c)} ${esc(cn(c))}</option>`).join("")}</select></div></div>
+ <label>نشاط آخر (اختياري، يتقدم على القائمة)</label><input data-fd="x" value="${esc(f.x)}"><label>المدينة أو المنطقة (اختياري)</label><input data-fd="city" value="${esc(f.city)}">
+ <div style="margin-top:10px">${qs.map(([q,t,n])=>`<div class="q"><span>${esc(q)}</span><button class="btn2" data-act="gsearch" data-t="${t}" data-q="${esc(q)}">${n} ↗</button></div>`).join("")}</div>
+ <div class="note">يفتح البحث في تبويب جديد. انسخ الأسماء والأرقام من النتائج والصقها أدناه.</div></div>
+ <div class="card"><h2>ألصق النتائج للاستيراد</h2><textarea id="fpaste" placeholder="مطعم النخلة 3600 0000&#10;كافيه البحر +973 3900 0000"></textarea>
+ <div class="row"><div><label>نوع الجهة</label>${so('id="fk"',KO(),"lp","غير محدد")}</div><div><label>البرنامج</label>${so('id="fg"',PO(),"","غير محدد")}</div></div>
+ <button class="btn" data-act="fadd" style="margin-top:10px">استخراج الأرقام وإضافتها</button><div class="note" style="margin-top:6px">تُقرأ الأرقام بدون كود كأرقام ${esc(cy)}. التنظيف والمكرر والمحظور تلقائيًا.</div>${ui.note&&ui.tab=="find"?`<div class="okbox">${esc(ui.note)}</div>`:""}</div>
+ <div class="card"><div class="warnbox">البحث داخل التطبيق نفسه (نتائج جاهزة بأرقام) يحتاج مفتاح خدمة مدفوعة مثل Google Places API. غير مفعّل الآن، ويمكن إضافته لاحقًا إن رغبت.</div></div></div>`}
+function vSet(){const old=S.leads.length&&(!S.set.exp||Date.now()-S.set.exp>6048e5);
+ return hdr("الإعدادات والبيانات","الإعدادات")+`<div class="wrap">
+ <div class="card"><button class="btn2" data-act="tab" data-k="home">← رجوع</button></div>
+ ${old?`<div class="warnbox">لم تأخذ نسخة احتياطية منذ أكثر من أسبوع. البيانات محفوظة في هذا المتصفح فقط.</div>`:""}
+ <div class="card"><h2>خطوط الواتساب</h2><div class="note" style="margin-bottom:8px">اسم كل خط ورموز الدول التي يخدمها (EG أو BH أو SA)، وحد يومي خاص اختياري. «تعطيل» يخفي العنصر من القوائم حتى تفعّله مرة أخرى (لا يُحذف ولا يتأثر العملاء).</div>${S.set.lines.map((x,i)=>`<div class="row" style="margin-bottom:6px;${x.off?"opacity:.5":""}"><input data-l="n" data-i="${i}" value="${esc(x.n)}" placeholder="اسم الخط"><input data-l="cc" data-i="${i}" value="${esc(x.cc)}" placeholder="EG, BH"><input data-l="lim" data-i="${i}" type="number" value="${esc(x.lim||"")}" placeholder="حد الخط">${togBtn("ln",i,x.off)}<button class="btn2 d fix" data-act="ldel" data-i="${i}" aria-label="حذف">✕</button></div>`).join("")}<button class="btn2" data-act="ladd">إضافة خط</button>
+ <label>الحد اليومي لكل خط</label><input type="number" data-set="lim" value="${S.set.lim}">
+ <label>الفاصل الأدنى بين رسالتين (ثوانٍ، يتغير عشوائيًا بنسبة بسيطة)</label><input type="number" min="0" data-set="gap" value="${S.set.gap}">
+ <label>تنويع افتتاحية «السلام عليكم» تلقائيًا</label><select data-set="av"><option value="1" ${S.set.av!="0"?"selected":""}>مفعّل</option><option value="0" ${S.set.av=="0"?"selected":""}>متوقف</option></select>
+ <label>موعد متابعة تلقائي بعد الإرسال (أيام، 0 = إيقاف)</label><input type="number" min="0" data-set="auto" value="${S.set.auto}">
+ <label>الدولة الافتراضية للأرقام المحلية</label><select data-set="cc">${CC.map(c=>`<option value="${c}" ${c==S.set.cc?"selected":""}>${flag(c)} ${esc(cn(c))}</option>`).join("")}</select>
+ <label>المظهر</label><select data-set="theme"><option value="auto" ${S.set.theme=="auto"?"selected":""}>تلقائي</option><option value="light" ${S.set.theme=="light"?"selected":""}>فاتح</option><option value="dark" ${S.set.theme=="dark"?"selected":""}>داكن</option></select></div>
+ <div class="card"><h2>لغة كل دولة</h2><div class="note" style="margin-bottom:8px">اللغة الافتراضية لجهات كل دولة، وعليها تُقترح القوالب. يمكن تغييرها لكل جهة على حدة.</div>${CC.map(c=>`<div class="row" style="margin-bottom:4px;align-items:center"><span>${flag(c)} ${esc(cn(c))}</span><select data-cl="${c}">${lgOpts(S.set.cl[c])}</select></div>`).join("")}</div>
+ <div class="card"><h2>مجموعات المراحل</h2><div class="note" style="margin-bottom:8px">أعد التسمية أو أضف أو احذف مجموعة (إن كان فيها مراحل يُطلب نقلها لمجموعة أخرى).</div>${S.set.grp.map((g,i)=>`<div class="row" style="margin-bottom:6px;align-items:center;${g.off?"opacity:.5":""}"><input data-gn="${i}" value="${esc(g.n)}">${togBtn("gr",i,g.off)}<button class="btn2 d fix" data-act="gdel" data-i="${i}" aria-label="حذف">✕</button></div>`).join("")}<div class="row" style="align-items:end"><div><label>مجموعة جديدة</label><input id="ngn" placeholder="الاسم"></div><button class="btn2 p fix" data-act="gadd">إضافة</button></div></div>
+ <div class="card"><h2>اللغات واللهجات والمستويات</h2><div class="note" style="margin-bottom:8px">الإنجليزية بمستويات CEFR من A1 إلى C2، والعربية بلهجاتها. يمكن تعديل الأسماء أو إضافة أو حذف أي لغة (الجهات والقوالب التي عليها تعود «تلقائي»).</div>${Object.entries(LANGS).map(([k,n])=>`<div class="row" style="margin-bottom:6px;align-items:center;${lgOff(k)?"opacity:.5":""}"><bdi dir="ltr" class="fix" style="min-width:64px">${esc(k)}</bdi><input data-lgn="${esc(k)}" value="${esc(n)}">${togBtn("lg",k,lgOff(k))}<button class="btn2 d fix" data-act="lgdel" data-k="${esc(k)}" aria-label="حذف">✕</button></div>`).join("")}<div class="row" style="align-items:end"><div><label>رمز جديد (مثل ar-sa أو en-b1)</label><input id="nlk" dir="ltr"></div><div><label>الاسم</label><input id="nln"></div><button class="btn2 p fix" data-act="lgadd">إضافة</button></div></div>
+ <div class="card"><h2>الأنشطة (الوسوم)</h2><div class="note" style="margin-bottom:8px">أنشطة الجهات (مطعم، صيدلية، محطة بنزين...). عدّل الاسم أو احذف أو أضف نشاطًا جديدًا. حذف النشاط لا يحذف الجهات.</div>${S.set.tags.map((t,i)=>`<div class="row" style="margin-bottom:6px;align-items:center;${t.off?"opacity:.5":""}"><input data-tgn="${i}" value="${esc(t.n)}">${togBtn("tg",i,t.off)}<button class="btn2 d fix" data-act="tgdel" data-i="${i}" aria-label="حذف">✕</button></div>`).join("")}<div class="row" style="align-items:end"><div><label>نشاط جديد</label><input id="ntg" placeholder="الاسم"></div><button class="btn2 p fix" data-act="tgadd">إضافة</button></div></div>
+ <div class="card"><h2>خطوات تجهيز العميل</h2><div class="note" style="margin-bottom:8px">قائمة الخطوات التي تُتابَع لكل عميل جديد. عدّل أو عطّل أو احذف أو أضف. التعطيل يخفي الخطوة من الحساب والقوائم.</div>${(S.set.ob||[]).map((x,i)=>`<div class="row" style="margin-bottom:6px;align-items:center;${x.off?"opacity:.5":""}"><input data-obn="${i}" value="${esc(x.n)}">${togBtn("ob",i,x.off)}<button class="btn2 d fix" data-act="obdel" data-i="${i}" aria-label="حذف">✕</button></div>`).join("")}<div class="row" style="align-items:end"><div><label>خطوة جديدة</label><input id="nob" placeholder="الاسم"></div><button class="btn2 p fix" data-act="obadd">إضافة</button></div><label>يُعدّ العميل متعثرًا بعد (أيام بدون خطوة جديدة)</label><input type="number" min="1" data-set="obd" value="${S.set.obd||5}"></div>
+ <div class="card"><h2>قائمة البرامج</h2><div class="note">برنامج في كل سطر: أضف سطرًا أو عدّل أو احذف سطرًا.</div><textarea id="progs" style="min-height:90px">${esc(PGall().join("\n"))}</textarea>${PGall().map(n=>`<div class="row" style="margin-top:4px;align-items:center;${pgOff(n)?"opacity:.5":""}"><span style="flex:1">${esc(n)}${pgOff(n)?" (معطّل)":""}</span>${togBtn("pg",n,pgOff(n))}</div>`).join("")}</div>
+ <div class="card"><h2>المراحل</h2><div class="note" style="margin-bottom:8px">عدّل الأسماء أو أضف مراحل جديدة. «رد» تدخل في إحصائيات الرد، «إيجابي» للمهتمين، «مغلقة» لا تظهر في المتابعات المستحقة. يمكن حذف أي مرحلة بتأكيد، وإن كان عليها عملاء يُطلب نقلهم لمرحلة أخرى أولًا. غيّر المجموعة من القائمة بجانب كل مرحلة.</div>
+ ${Object.keys(GN).map(g=>`<b style="font-size:13px">${GN[g]}</b>${STG().map((x,i)=>x.g==g?`<div class="row" style="margin:4px 0;align-items:center;${x.off?"opacity:.5":""}"><input data-sn="${i}" value="${esc(x.n)}"><label class="sw fix" style="margin:0"><input type="checkbox" data-sf="r" data-i="${i}" ${x.r?"checked":""}>رد</label><label class="sw fix" style="margin:0"><input type="checkbox" data-sf="p" data-i="${i}" ${x.p?"checked":""}>إيجابي</label><label class="sw fix" style="margin:0"><input type="checkbox" data-sf="x" data-i="${i}" ${x.x?"checked":""}>مغلقة</label><select class="fix" data-sg="${i}" aria-label="المجموعة">${Object.keys(GN).map(k=>`<option value="${k}" ${k==x.g?"selected":""}>${esc(GN[k])}</option>`).join("")}</select>${togBtn("st",i,x.off)}<button class="btn2 d fix" data-act="sdel" data-i="${i}" aria-label="حذف المرحلة">✕</button></div>`:"").join("")}`).join("")}
+ <div class="row" style="margin-top:8px;align-items:end"><div><label>مرحلة جديدة</label><input id="nsn" placeholder="الاسم"></div><div><label>المجموعة</label><select id="nsg">${Object.keys(GN).map(g=>`<option value="${g}">${GN[g]}</option>`).join("")}</select></div><button class="btn2 p fix" data-act="sadd">إضافة</button></div></div>
+ <div class="card"><h2>قائمة عدم الإرسال (${S.set.bl.length})</h2><div class="note" style="margin:4px 0 8px">من يُحدَّد له «لا ترسل له» يُحظر نهائيًا ولا يُضاف ولا يُرسل له حتى لو حُذف أو أُلصق من جديد. يمكنك إلغاء الحظر يدويًا.</div>
+ <div class="row" style="align-items:end"><div><label>حظر رقم</label><input id="blin" dir="ltr" placeholder="+20100..."></div><button class="btn2 fix" data-act="bladd">حظر</button></div>
+ ${S.set.bl.map(p=>`<div class="li"><div><bdi dir="ltr">+${esc(p)}</bdi>${(()=>{const l=S.leads.find(x=>x.p==p);return l&&l.n?` · ${esc(l.n)}`:""})()}</div><button class="btn2" data-act="unb" data-p="${p}">إلغاء الحظر</button></div>`).join("")}</div>
+ <div class="card"><h2>نقل البيانات والنسخ الاحتياطي</h2><div class="note" style="margin:4px 0 8px">النسخة تشمل العملاء والسجل والقوالب والخطوط والمراحل والبرامج وقائمة الحظر. الاستيراد يدمج ولا يمسح، ويقرأ نسخ مرسل واتساب القديمة (v1 وv2).</div>
+ <div class="row"><button class="btn2 p" data-act="dl">تنزيل ملف نسخة</button><button class="btn2" data-act="rpt">📊 تقرير التواصل Excel</button><button class="btn2" data-act="dups">🔁 كشف المكرر ودمجه</button><button class="btn2 p" data-act="bshare">📤 مشاركة النسخة</button><button class="btn2" data-act="exp">تجهيز النص ونسخه</button><button class="btn2" data-act="csv">تصدير العملاء CSV</button></div>
+ ${ui.out?`<textarea id="out" readonly style="margin-top:8px">${esc(ui.out)}</textarea>`:""}
+ <label style="margin-top:12px">ألصق نسخة هنا أو اختر ملفًا</label><textarea id="imp"></textarea><input type="file" id="file" accept=".json,.txt" style="margin:6px 0">
+ <label class="sw" style="margin:4px 0"><input type="checkbox" id="impset"> استعادة الإعدادات أيضًا (الحد والفاصل والدولة)</label>
+ <button class="btn2 p" data-act="imp">دمج النسخة</button>${ui.note&&ui.tab=="set"?`<div class="okbox">${esc(ui.note)}</div>`:""}</div>
+ <div class="card"><h2>التثبيت والمزامنة</h2><div class="note">${ui.inst?"":"للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية» (آيفون: زر المشاركة ثم الإضافة)."}</div>${ui.inst?`<button class="btn2 p" data-act="install">📲 تثبيت التطبيق</button>`:""}<div class="note" style="margin-top:8px">الاستقبال من تطبيقات أخرى (مشاركة رقم أو جهة اتصال أو ملف vcf/csv/xlsx إلى هذا التطبيق): يعمل على أندرويد (Chrome) بعد تثبيت التطبيق. آيفون/Safari لا يدعمه: انسخ الأرقام ثم افتح «إضافة أرقام» واضغط «لصق من الحافظة».</div><div class="note" style="margin-top:8px">التخزين: ${DB.mode=="idb"?"IndexedDB على هذا الجهاز":"localStorage (البديل)"}. المزامنة السحابية (Supabase) غير مفعّلة، والتطبيق جاهز لها، ومعه ملف supabase-schema.sql تشغّله أنت بنفسك عند الرغبة.</div></div></div>`}
+// ---------- sheets
+function sLead(){const l=S.leads.find(x=>x.p==ui.sheet.p);if(!l)return"";const h=(l.h||[]).slice().sort((a,b)=>b.d.localeCompare(a.d));
+ return `<h3><span>${ttl(l)}</span><button class="btn2" data-act="close">إغلاق</button></h3>
+ <div class="note">${flag(l.c)} ${esc(l.c?cn(l.c):"")} ${l.t?"· "+(l.t=="MOBILE"?"موبايل":l.t=="FIXED_LINE"?"أرضي":"غير محدد"):""}</div>
+ <label>الاسم / الشركة</label><input data-f="n" data-p="${l.p}" value="${esc(l.n)}">
+ <div class="row"><div><label>النوع</label>${so(`data-act="kn" data-p="${l.p}"`,KO(),l.k,"—")}</div><div><label>البرنامج</label>${so(`data-act="pg" data-p="${l.p}"`,PO(),l.g,"—")}</div></div>
+ <div class="row"><div><label>اللغة (تلقائي حسب الدولة)</label><select data-act="llang" data-p="${l.p}">${lgOpts(l.lang,"تلقائي: "+lgName(leadLang(l)))}</select></div></div>
+ <div class="row"><div><label>المرحلة</label><select data-act="st" data-p="${l.p}">${stOpts(l.s)}</select></div><div><label>المتابعة</label><input type="date" data-f="f" data-p="${l.p}" value="${esc(l.f)}"></div></div>
+ <div class="chips" style="margin:6px 0"><button class="chip" data-act="fset" data-d="3" data-p="${l.p}">+٣ أيام</button><button class="chip" data-act="fset" data-d="7" data-p="${l.p}">+أسبوع</button><button class="chip" data-act="fset" data-d="30" data-p="${l.p}">+شهر</button><button class="chip" data-act="fset" data-d="0" data-p="${l.p}">مسح</button></div>
+ <div style="border:1px solid var(--line,#ddd);border-radius:10px;padding:8px;margin:6px 0"><b style="font-size:13px">🧰 تجهيز العميل</b>
+ ${l.obs?(()=>{const p=obProg(l);return `<div class="bar" style="margin:6px 0"><i style="width:${p.pc}%"></i></div><div class="note">${p.d} من ${p.n} (${p.pc}%) · بدأ ${esc(l.obs)}${p.d<p.n&&dDiff(today(),obLast(l))>=(+S.set.obd||5)?` · <span style="color:var(--bad,#b3261e)">متعثر منذ ${dDiff(today(),obLast(l))} يوم</span>`:""}</div>
+ ${obSteps().map(x=>`<label class="sw" style="align-items:center"><input type="checkbox" data-act="obtog" data-p="${l.p}" data-k="${x.k}" ${(l.ob||{})[x.k]?"checked":""}><span>${esc(x.n)}${(l.ob||{})[x.k]?` <span class="note">${esc(l.ob[x.k])}</span>`:""}</span></label>`).join("")}
+ <button class="chip" data-act="obstop" data-p="${l.p}">إيقاف التجهيز لهذا العميل</button>`})():`<div class="note">لم يبدأ تجهيز هذا العميل بعد.</div><button class="btn2 p" data-act="obstart" data-p="${l.p}">بدء تجهيز العميل</button>`}</div>
+ <div style="border:1px solid var(--line,#ddd);border-radius:10px;padding:8px;margin:6px 0"><b style="font-size:13px">📝 ملاحظات واقتراحات العميل (${(l.nt||[]).length})</b>
+ <div class="row" style="align-items:end"><div><label>النوع</label>${so('id="ntt"',Object.entries(NT),"sug")}</div><div><label>التاريخ</label><input type="date" id="ntd" value="${today()}"></div></div>
+ <textarea id="ntx" placeholder="اكتب ملاحظة أو اقتراح العميل" style="min-height:60px"></textarea><button class="btn2 p" data-act="ntadd" data-p="${l.p}" style="margin-top:4px">إضافة</button>
+ ${ntList(l).map(x=>`<div class="li" style="align-items:flex-start"><div style="flex:1"><div class="note"><b>${esc(x.d)}</b> · ${esc(NT[x.t]||x.t)}</div><div style="white-space:pre-wrap">${esc(x.x)}</div></div><div class="fix"><button class="btn2" data-act="ntedit" data-p="${l.p}" data-id="${x.id}">تعديل</button> <button class="btn2 d" data-act="ntdel" data-p="${l.p}" data-id="${x.id}" aria-label="حذف">✕</button></div></div>`).join("")}</div>
+ <div style="border:1px solid var(--line,#ddd);border-radius:10px;padding:8px;margin:6px 0"><b style="font-size:13px">🔁 الاشتراك والتجربة</b>
+ <div class="row"><div><label>ينتهي الاشتراك</label><input type="date" data-f="sb" data-p="${l.p}" value="${esc(l.sb||"")}"></div><div><label>تنتهي التجربة</label><input type="date" data-f="te" data-p="${l.p}" value="${esc(l.te||"")}"></div></div>
+ <div class="chips" style="margin:6px 0;flex-wrap:wrap;overflow:visible"><button class="chip" data-act="sbadd" data-m="1" data-p="${l.p}">تجديد +شهر</button><button class="chip" data-act="sbadd" data-m="3" data-p="${l.p}">+٣ أشهر</button><button class="chip" data-act="sbadd" data-m="12" data-p="${l.p}">+سنة</button><button class="chip" data-act="clr" data-k="sb" data-p="${l.p}">مسح الاشتراك</button></div>
+ <div class="chips" style="margin:6px 0;flex-wrap:wrap;overflow:visible"><button class="chip" data-act="trset" data-d="7" data-p="${l.p}">تجربة ٧ أيام</button><button class="chip" data-act="trset" data-d="15" data-p="${l.p}">١٥ يومًا</button><button class="chip" data-act="trset" data-d="30" data-p="${l.p}">٣٠ يومًا</button><button class="chip" data-act="clr" data-k="te" data-p="${l.p}">مسح التجربة</button></div>${l.sb?`<div class="note">${subTxt(l.sb)}</div>`:""}${l.te?`<div class="note">${trTxt(l.te)}</div>`:""}</div>
+ <label>الوسوم</label><div class="chips">${S.set.tags.filter(t=>!t.off).map(t=>`<button class="chip ${(l.tg||[]).includes(t.k)?"on":""}" data-act="tgtog" data-p="${l.p}" data-k="${t.k}">${esc(t.n)}</button>`).join("")||``}<button class="chip" data-act="tgnew" data-p="${l.p}">＋ نشاط جديد</button></div>${recsHtml(l,false)}
+ ${l.lr||REASON[l.s]?`<label>السبب / ملاحظة المرحلة</label><input data-f="lr" data-p="${l.p}" value="${esc(l.lr||"")}">`:""}
+ <label>العنوان</label><input data-f="a" data-p="${l.p}" value="${esc(l.a)}"><label>الملاحظات</label><input data-f="o" data-p="${l.p}" value="${esc(l.o)}">
+ <div class="row" style="margin-top:10px"><button class="btn2 p" data-act="tosend" data-p="${l.p}">📨 إرسال لهذا العميل</button><button class="btn2 d" data-act="del" data-p="${l.p}">حذف الجهة</button></div>
+ <h3 style="margin-top:14px">سجل التواصل</h3>
+ <div class="row" style="align-items:end"><div><label>التاريخ</label><input type="date" id="hd" value="${today()}"></div><div><label>النوع</label>${so('id="ht"',Object.entries(LT),"meeting")}</div><div style="flex:2 1 160px"><label>ملاحظة</label><input id="ho"></div></div>
+ <label class="sw"><input type="checkbox" id="hs" checked> تحديث المرحلة بنفس النوع (إن وُجدت)</label><button class="btn2 p" data-act="hadd" data-p="${l.p}" style="margin-top:6px">إضافة للسجل</button>
+ ${h.map(x=>`<div class="li"><div><b>${esc(x.d)}</b> · ${esc(LT[x.t]||x.t)}${x.tp?` <span class="note">(${esc((S.templates.find(t=>t.id==x.tp)||{}).ti||"")})</span>`:""}${x.o?`<div class="note">${esc(x.o)}</div>`:""}</div><button class="btn2" data-act="hedit" data-p="${l.p}" data-i="${l.h.indexOf(x)}" aria-label="تعديل">✎</button> <button class="btn2 d" data-act="hdel" data-p="${l.p}" data-i="${l.h.indexOf(x)}" aria-label="حذف">✕</button></div>`).join("")||`<div class="note" style="margin-top:8px">لا يوجد تواصل مسجل بعد.</div>`}`}
+function sAdd(){return `<h3><span>إضافة أرقام</span><button class="btn2" data-act="close">إغلاق</button></h3>
+ <label>ألصق أرقامًا: رقم في كل سطر مع الاسم قبله أو بعده، أو صفوفًا منسوخة من إكسيل (الاسم، الهاتف، العنوان، الملاحظات)</label><div class="row" style="margin:4px 0"><button class="btn2" data-act="clip">📋 لصق من الحافظة</button></div><textarea id="bulk" placeholder="مطعم النور 0100 123 4567&#10;+973 3600 0000">${esc(ui.prefill||"")}</textarea>
+ <div class="row"><div><label>نوع الجهة</label>${so('id="ak"',KO(),"","غير محدد")}</div><div><label>البرنامج</label>${so('id="ag"',PO(),"","غير محدد")}</div></div>
+ <label>المرحلة</label><select id="as">${stOpts("","جديد (افتراضي)")}</select>
+ <label>الدولة الافتراضية للأرقام بدون كود</label><select id="acc">${CC.map(c=>`<option value="${c}" ${c==S.set.cc?"selected":""}>${flag(c)} ${esc(cn(c))}</option>`).join("")}</select>
+ <div class="row" style="margin-top:10px"><button class="btn2 p" data-act="add">إضافة مباشرة</button><button class="btn2" data-act="addmap">تحديد الأعمدة أولًا</button></div>
+ <div style="margin-top:12px"><label>أو ارفع ملف إكسيل / CSV</label><input type="file" id="sheetfile" accept=".xlsx,.xls,.csv,.txt,.ods"></div>
+ ${ui.note?`<div class="okbox">${esc(ui.note)}</div>`:""}`}
+function sImp(){const I=ui.imp,rows=I.rows,off=I.hdr?1:0,data=rows.slice(off),pv=data.slice(0,5),n=I.map.length;
+ const RO=[["","— تجاهل —"],["n","الاسم / الشركة"],["p","الهاتف"],["a","العنوان"],["o","ملاحظات"]];
+ return `<h3><span>استيراد شيت${I.fn?" · "+esc(I.fn):""}</span><button class="btn2" data-act="close">إغلاق</button></h3>
+ <div class="note">${fmt(data.length)} صف. حدد دور كل عمود (يجب تحديد عمود الهاتف). عدة أعمدة بنفس الدور تُدمج بفاصل.</div>
+ <label class="sw"><input type="checkbox" id="ihdr" ${I.hdr?"checked":""}> الصف الأول عناوين أعمدة</label>
+ <div style="overflow-x:auto;margin:8px 0"><table style="border-collapse:collapse;min-width:100%"><thead><tr>${Array.from({length:n},(_,i)=>`<th style="padding:3px;min-width:130px">${so(`data-imap="${i}"`,RO,I.map[i])}${I.hdr?`<div class="note" style="text-align:start">${esc(rows[0][i]||"")}</div>`:""}</th>`).join("")}</tr></thead><tbody>${pv.map(r=>`<tr>${Array.from({length:n},(_,i)=>`<td style="padding:3px 6px;border-top:1px solid var(--bd);font-size:13px">${esc(r[i]||"")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+ <div class="row"><div><label>نوع الجهة</label>${so('id="ik"',KO(),I.k,"غير محدد")}</div><div><label>البرنامج</label>${so('id="ig"',PO(),I.g,"غير محدد")}</div><div><label>المرحلة</label><select id="is">${stOpts(I.st,"جديد (افتراضي)")}</select></div><div><label>الدولة الافتراضية</label><select id="icc">${CC.map(c=>`<option value="${c}" ${c==I.cc?"selected":""}>${flag(c)} ${esc(cn(c))}</option>`).join("")}</select></div></div>
+ ${I.map.includes("p")?"":`<div class="warnbox">حدد عمود الهاتف أولًا.</div>`}
+ <button class="btn" data-act="idoit" ${I.map.includes("p")?"":"disabled"} style="margin-top:10px">استيراد ${fmt(data.length)} صف</button>
+ ${I.res?`<div class="okbox">${esc(addMsg(I.res))}</div>`:""}<div class="note" style="margin-top:6px">المكرر والمحظور (قائمة عدم الإرسال) والأرضي يُعالَج تلقائيًا ولا يُحذف شيء.</div>`}
+// ---------- render
+function render(keepFocus){const v={today:vToday,home:vHome,send:vSend,contacts:vContacts,tpl:vTpl,find:vFind,set:vSet}[ui.tab]||vHome;
+ const dueN=S.leads.filter(isFu).length+subDue().length+trDue().length+obStuck().length;
+ $("#app").innerHTML=v()+`<div class="nav">${NAV.map(([k,i,t])=>`<button data-act="tab" data-k="${k}" class="${ui.tab==k?"on":""}"><b>${i}</b>${t}${k=="today"&&dueN?`<i>${dueN}</i>`:""}</button>`).join("")}</div>`;
+ const sh=ui.sheet;$("#sheet").innerHTML=sh?`<div class="ov" data-act="ovclose"><div class="sheet">${sh.t=="nts"?sNts():sh.t=="imp2"?sImp2():sh.t=="ocr"?sOcr():sh.t=="dup"?sDup():sh.t=="idle"?sIdle():sh.t=="dclose"?sClose():sh.t=="rpt"?sRpt():sh.t=="mv"?sMv():sh.t=="lead"?sLead():sh.t=="add"?sAdd():sImp()}</div></div>`:""}
+function go(t){ui.tab=t;ui.note="";ui.more=100;render();window.scrollTo(0,0)}
+
+function sMv(){const m=ui.sheet,isS=m.kind=="s",n=isS?S.leads.filter(l=>l.s==m.k).length:STG().filter(x=>x.g==m.k).length,nm=isS?sn(m.k):(GN[m.k]||m.k);
+ const opts=isS?stOpts("","اختر المرحلة").replace(new RegExp('<option value="'+m.k+'"[^>]*>.*?</option>'),""):Object.keys(GN).filter(k=>k!=m.k).map(k=>`<option value="${k}">${esc(GN[k])}</option>`).join("");
+ return `<h2>حذف «${esc(nm)}»</h2><div class="note">${isS?`عليها ${n} جهة`:`فيها ${n} مرحلة`}. اختر ${isS?"المرحلة":"المجموعة"} التي ستُنقل إليها قبل الحذف.</div><select id="mvt" style="margin:10px 0">${isS?opts:'<option value="">اختر المجموعة</option>'+opts}</select><div class="row"><button class="btn2 d" data-act="mvdo">نقل ثم حذف</button><button class="btn2" data-act="close">إلغاء</button></div>`}
+
+function sRpt(){const r=ui.rp,[a,b]=rptRange(r),n=rptRows(r).length,sl=(k,items,ph)=>so(`data-rp="${k}"`,items,r[k],ph);
+ const line=[...new Set(S.leads.flatMap(l=>(l.h||[]).map(h=>h.ln).filter(Boolean)).concat(S.set.lines.map(x=>x.n)))].map(x=>[x,x]);
+ return `<h3><span>تقرير التواصل (Excel)</span><button class="btn2" data-act="close">إغلاق</button></h3>
+ <div class="note">يُحسب من سجل الرسائل المُرسلة. الأسبوع من السبت إلى الجمعة. الخط والوقت يُسجَّلان للرسائل المرسلة من هذا الإصدار فقط.</div>
+ <label>الفترة</label>${sl("per",[["today","اليوم"],["yest","أمس"],["week","هذا الأسبوع"],["lweek","الأسبوع الماضي"],["custom","فترة محددة"]])}
+ ${r.per=="custom"?`<div class="row"><div><label>من</label><input type="date" data-rp="from" value="${esc(r.from)}"></div><div><label>إلى</label><input type="date" data-rp="to" value="${esc(r.to)}"></div></div>`:`<div class="note">${a} إلى ${b}</div>`}
+ <div class="row"><div><label>النوع</label>${sl("k",KO(),"الكل")}</div><div><label>الدولة</label>${sl("c",CC.map(c=>[c,cn(c)]),"الكل")}</div></div>
+ <div class="row"><div><label>الخط</label>${sl("ln",line,"الكل")}</div><div><label>المرحلة الحالية</label><select data-rp="st">${stOpts(r.st,"الكل")}</select></div></div>
+ <label>القالب</label>${sl("tp",S.templates.map(t=>[t.id,t.ti]),"الكل")}
+ <label class="sw"><input type="checkbox" data-rp="uniq" ${r.uniq?"checked":""}> صف واحد لكل جهة (آخر تواصل مع العدد)</label>
+ <label class="sw"><input type="checkbox" data-rp="all" ${r.all?"checked":""}> تضمين كل أنواع سجل التواصل (مكالمة، ميتنج...) وليس الرسائل فقط</label>
+ <label>الصيغة</label>${sl("fmt",[["xlsx","Excel (xlsx، من اليمين لليسار)"],["csv","CSV"]])}
+ <div class="okbox" style="margin:10px 0">${n} ${r.uniq?"جهة":"سجل تواصل"} في التقرير</div>
+ <div class="row"><button class="btn2 p" data-act="rpdl" ${n?"":"disabled"}>⬇️ تنزيل</button><button class="btn2" data-act="rpsh" ${n?"":"disabled"}>📤 مشاركة</button></div>`}
+
+const dTxt=(d,w)=>{const n=dDiff(d,today());return n<0?w+" منذ "+(-n)+" يوم":n==0?w+" اليوم":w+" بعد "+n+" يوم"};
+const subTxt=d=>dTxt(d,"الاشتراك انتهى/ينتهي").replace("انتهى/ينتهي","")+" ("+d+")";
+const trTxt=d=>dTxt(d,"التجربة")+" ("+d+")";
+const ttlTxt=l=>l?(l.n||("+"+l.p)):"";
+function fuRow(l,over){const t=today();return `<div class="li" style="align-items:flex-start"><div style="flex:1"><b data-act="openlead" data-p="${l.p}" style="cursor:pointer">${ttl(l)}</b> <span class="note">${esc(sn(l.s))}${l.k?" · "+KN[l.k]:""}${l.g?" · "+esc(l.g):""}</span><div class="note" style="${over?"color:var(--bad,#b3261e)":""}">📅 ${esc(l.f)}${over?" (متأخرة "+Math.round((new Date(t)-new Date(l.f))/864e5)+" يوم)":""}</div>
+  <div class="chips" style="margin-top:4px;flex-wrap:wrap;overflow:visible"><button class="chip" data-act="tosend" data-p="${l.p}">📨 أرسل</button><button class="chip" data-act="fset" data-d="3" data-p="${l.p}">+٣ أيام</button><button class="chip" data-act="fset" data-d="7" data-p="${l.p}">+أسبوع</button><button class="chip" data-act="fset" data-d="30" data-p="${l.p}">+شهر</button><button class="chip" data-act="fdone" data-p="${l.p}">✔ تم</button></div></div></div>`}
+function subRow(l){const n=dDiff(l.sb,today());return `<div class="li" style="align-items:flex-start"><div style="flex:1"><b data-act="openlead" data-p="${l.p}" style="cursor:pointer">${ttl(l)}</b> <span class="note">${esc(sn(l.s))}${l.g?" · "+esc(l.g):""}</span><div class="note" style="${n<0?"color:var(--bad,#b3261e)":""}">🔁 ${esc(dTxt(l.sb,"الاشتراك ينتهي").replace("ينتهي منذ","انتهى منذ"))}</div>
+  <div class="chips" style="margin-top:4px;flex-wrap:wrap;overflow:visible"><button class="chip" data-act="tosend" data-p="${l.p}">📨 رسالة تجديد</button><button class="chip" data-act="sbadd" data-m="1" data-p="${l.p}">تجديد +شهر</button><button class="chip" data-act="sbadd" data-m="3" data-p="${l.p}">+٣ أشهر</button><button class="chip" data-act="sbadd" data-m="12" data-p="${l.p}">+سنة</button></div></div></div>`}
+function trRow(l){const n=dDiff(l.te,today());return `<div class="li" style="align-items:flex-start"><div style="flex:1"><b data-act="openlead" data-p="${l.p}" style="cursor:pointer">${ttl(l)}</b> <span class="note">${esc(sn(l.s))}${l.g?" · "+esc(l.g):""}</span><div class="note" style="${n<0?"color:var(--bad,#b3261e)":""}">⏳ ${esc(dTxt(l.te,"التجربة تنتهي").replace("تنتهي منذ","انتهت منذ"))}</div>
+  <div class="chips" style="margin-top:4px;flex-wrap:wrap;overflow:visible"><button class="chip" data-act="tosend" data-p="${l.p}">📨 أرسل</button><button class="chip" data-act="trset" data-d="7" data-p="${l.p}">تمديد ٧ أيام</button><button class="chip" data-act="clr" data-k="te" data-p="${l.p}">✔ انتهى الأمر</button></div></div></div>`}
+function vToday(){const t=today(),D=dueList(),ov=D.filter(l=>l.f<t),td=D.filter(l=>l.f==t),up=S.leads.filter(l=>l.f&&l.f>t&&!sf(l.s).x&&!blk(l.p)).sort((a,b)=>a.f.localeCompare(b.f)).slice(0,10);
+ return hdr(new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"}),"اليوم")+`<div class="wrap">
+ <div class="card"><h2>الرسائل المتبقية اليوم</h2>${S.set.lines.filter(x=>!x.off).map(x=>{const lm=+x.lim||+S.set.lim||40,n=cntBy(x.n);return `<div class="li"><div>${esc(x.n)} <span class="note">${esc(x.cc)}</span></div><b>${fmt(Math.max(0,lm-n))} متبقية <span class="note">(${fmt(n)}/${fmt(lm)})</span></b></div>`}).join("")}</div>
+ <div class="card"><div class="row"><button class="btn2 p" data-act="idle">🎯 العملاء الخاملون</button><button class="btn2 p" data-act="dclose">🧾 تقفيل اليوم</button><button class="btn2 p" data-act="nts">📝 الملاحظات والاقتراحات</button></div></div>
+ ${obStuck().length?`<div class="card"><h2>🧰 متعثرون في التجهيز (${fmt(obStuck().length)})</h2><div class="note">بدأ تجهيزهم ولم تُسجَّل خطوة جديدة منذ ${S.set.obd||5} أيام أو أكثر. غير المتعثرين قيد التجهيز: ${fmt(obActive().length-obStuck().length)}.</div>${obStuck().slice(0,50).map(l=>{const p=obProg(l);return `<div class="li" style="align-items:flex-start"><div style="flex:1"><b data-act="openlead" data-p="${l.p}" style="cursor:pointer">${ttl(l)}</b> <span class="note">${p.d}/${p.n} (${p.pc}%)</span><div class="bar" style="margin:4px 0"><i style="width:${p.pc}%"></i></div><div class="note" style="color:var(--bad,#b3261e)">متعثر منذ ${dDiff(today(),obLast(l))} يوم · التالي: ${esc(p.next?p.next.n:"")}</div><div class="chips" style="margin-top:4px;flex-wrap:wrap;overflow:visible"><button class="chip" data-act="obnext" data-p="${l.p}">✔ تمت الخطوة التالية</button><button class="chip" data-act="tosend" data-p="${l.p}">📨 أرسل</button><button class="chip" data-act="fset" data-d="3" data-p="${l.p}">متابعة +٣ أيام</button></div></div></div>`}).join("")}</div>`:""}
+ ${subDue().length?`<div class="card"><h2>🔁 اشتراكات تنتهي (${fmt(subDue().length)})</h2><div class="note">منتهية أو تنتهي خلال ١٤ يومًا.</div>${subDue().slice(0,50).map(subRow).join("")}</div>`:""}
+ ${trDue().length?`<div class="card"><h2>⏳ تجارب تنتهي (${fmt(trDue().length)})</h2><div class="note">منتهية أو تنتهي خلال ٣ أيام.</div>${trDue().slice(0,50).map(trRow).join("")}</div>`:""}
+ <div class="card"><h2>متابعات اليوم والمتأخرة (${fmt(D.length)})</h2>${D.length?`<button class="btn" data-act="gofu" style="margin-bottom:8px">ابدأ إرسال المتابعات</button>`:""}
+ ${ov.length?`<b style="font-size:13px">متأخرة (${ov.length})</b>${ov.slice(0,50).map(l=>fuRow(l,1)).join("")}`:""}${td.length?`<b style="font-size:13px">اليوم (${td.length})</b>${td.slice(0,50).map(l=>fuRow(l,0)).join("")}`:""}
+ ${D.length>100?`<div class="note">يُعرض أول ١٠٠ فقط.</div>`:""}${D.length?"":`<div class="note">لا توجد متابعات مستحقة. 🎉</div>`}</div>
+ ${up.length?`<div class="card"><h2>قادمة</h2>${up.map(l=>fuRow(l,0)).join("")}</div>`:""}</div>`}
+function sDup(){const G=findDups();
+ return `<h3><span>الجهات المكررة (${G.length})</span><button class="btn2" data-act="close">إغلاق</button></h3><div class="note">يُكشف التكرار بنفس الرقم بصيغ مختلفة (آخر ٩ أرقام) أو بنفس الاسم. اختر الجهة التي ستبقى ثم ادمج: يُحتفظ بسجل التواصل والملاحظات والوسوم من الجميع، وتُسأل للتأكيد قبل الدمج. لا شيء يُدمج تلقائيًا.</div>
+ ${G.map((g,gi)=>{const best=g.list.slice().sort((a,b)=>scoreL(b)-scoreL(a))[0];return `<div class="card" style="margin:8px 0"><div class="note"><b>${g.why}</b></div>${g.list.map(l=>`<label class="sw" style="align-items:flex-start"><input type="radio" name="dk${gi}" value="${l.p}" ${l===best?"checked":""}><span><b>${ttl(l)}</b> <bdi dir="ltr">+${esc(l.p)}</bdi><br><span class="note">${esc(sn(l.s))} · سجل ${(l.h||[]).length}${l.o?" · "+esc(l.o):""}</span></span></label>`).join("")}<button class="btn2 p" data-act="dmerge" data-g="${gi}" style="margin-top:6px">دمج في المحدد</button></div>`}).join("")||`<div class="okbox">لا توجد جهات مكررة.</div>`}`}
+
+function sIdle(){const I=ui.idle||(ui.idle={d:30,c:1}),L=idleList(I.d,I.c);
+ return `<h3><span>العملاء الخاملون (${fmt(L.length)})</span><button class="btn2" data-act="close">إغلاق</button></h3><div class="note">جهات لم يُسجَّل معها تواصل منذ المدة المختارة (آخر رسالة أو مكالمة أو ميتنج أو غيره، بدون الملاحظات الآلية). لا يُدرج المحظورون ولا الأرقام الخاطئة أو بدون واتساب.</div>
+ <div class="chips" style="margin:8px 0;flex-wrap:wrap;overflow:visible">${[30,60,90].map(d=>`<button class="chip ${I.d==d?"on":""}" data-act="idset" data-d="${d}">${d} يومًا</button>`).join("")}<button class="chip ${I.c?"on":""}" data-act="idset" data-c="1">العملاء الحاليون فقط</button><button class="chip ${!I.c?"on":""}" data-act="idset" data-c="0">كل الجهات</button></div>
+ ${L.slice(0,100).map(l=>`<div class="li" style="align-items:flex-start"><div style="flex:1"><b data-act="openlead" data-p="${l.p}" style="cursor:pointer">${ttl(l)}</b> <span class="note">${esc(sn(l.s))}${l.k?" · "+KN[l.k]:""}</span><div class="note">آخر تواصل ${esc(lastC(l))} (منذ ${dDiff(today(),lastC(l))} يوم)</div><div class="chips" style="margin-top:4px;flex-wrap:wrap;overflow:visible"><button class="chip" data-act="tosend" data-p="${l.p}">📨 أرسل</button><button class="chip" data-act="fset" data-d="3" data-p="${l.p}">+٣ أيام</button><button class="chip" data-act="fset" data-d="7" data-p="${l.p}">+أسبوع</button></div></div></div>`).join("")||`<div class="okbox">لا يوجد خاملون بهذه المعايير.</div>`}${L.length>100?`<div class="note">يُعرض أول ١٠٠.</div>`:""}`}
+function sClose(){const d=ui.dc||today(),s=closeSum(d);
+ return `<h3><span>🧾 تقفيل اليوم</span><button class="btn2" data-act="close">إغلاق</button></h3>
+ <div class="row" style="align-items:end"><button class="btn2 fix" data-act="dcgo" data-d="-1">◀</button><div><label>التاريخ</label><input type="date" id="dcd" value="${d}"></div><button class="btn2 fix" data-act="dcgo" data-d="1">▶</button></div>
+ <div class="okbox" style="margin:10px 0">رسائل واتساب أُرسلت: <b>${fmt(s.n)}</b> (لـ ${fmt(s.u)} جهة)</div>
+ ${Object.entries(s.by).map(([k,v])=>`<div class="li"><div>${esc(k)}</div><b>${fmt(v)}</b></div>`).join("")}
+ ${Object.entries(s.oth).map(([k,v])=>`<div class="li"><div>${esc(LT[k]||k)}</div><b>${fmt(v)}</b></div>`).join("")}
+ <div class="li"><div>متابعات الغد</div><b>${fmt(s.fu)}</b></div>${s.over!=null?`<div class="li"><div>متابعات مستحقة الآن</div><b>${fmt(s.over)}</b></div>`:""}
+ <div class="li"><div>اشتراكات تنتهي خلال ٧ أيام</div><b>${fmt(s.sub)}</b></div><div class="li"><div>تجارب تنتهي خلال ٣ أيام</div><b>${fmt(s.tr)}</b></div>
+ <div class="row" style="margin-top:10px"><button class="btn2 p" data-act="dccopy">📋 نسخ الملخص</button><button class="btn2" data-act="dcshare">📤 مشاركة</button></div>
+ <div class="note" style="margin-top:6px">الأعداد من سجل التواصل المسجل في التطبيق. التواصل الذي سُجّل في نسخ قديمة بدون خط يُحسب تحت «—».</div>`}
+
+function sOcr(){const O=ui.ocr||(ui.ocr={rows:[],ln:curLn().n||"",k:"lp",g:"",fu:1,msg:"",busy:0,res:""});
+ return `<h3><span>📷 استيراد من لقطة شاشة</span><button class="btn2" data-act="close">إغلاق</button></h3>
+ <div class="note">اختر لقطات محادثات واتساب التي تظهر فيها أرقام فقط (قائمة المحادثات أو داخل المحادثة). تُقرأ الأرقام والوقت داخل جهازك بدون رفع. أول استخدام يحمّل ملفات القراءة (نحو ١٠ ميجا) ثم تُحفظ للعمل بدون إنترنت. <b>لا يُسجَّل شيء قبل مراجعتك وتأكيدك.</b> الأرقام اللاتينية فقط (ليست الهندية ٠١٢). الاسم غير مدعوم.</div>
+ <div class="row"><div><label>الخط الذي أُرسل منه</label><select data-ocr="ln">${S.set.lines.filter(x=>!x.off).map(x=>`<option ${x.n==O.ln?"selected":""}>${esc(x.n)}</option>`).join("")}</select></div><div><label>تاريخ اللقطة (لما لا يظهر تاريخ)</label><input type="date" data-ocr="d" value="${esc(O.d||today())}"></div></div>
+ <div class="row"><div><label>نوع الجهات الجديدة</label>${so('data-ocr="k"',KO(),O.k,"غير محدد")}</div><div><label>البرنامج</label>${so('data-ocr="g"',PO(),O.g,"غير محدد")}</div></div>
+ <label class="sw"><input type="checkbox" data-ocr="fu" ${O.fu?"checked":""}> جدولة متابعة تلقائية للجهات التي تتحول إلى «تم الترحيب»</label>
+ <button class="btn p" data-act="ocrpick" ${O.busy?"disabled":""} style="margin-top:8px">${O.busy?"جارٍ القراءة…":"اختيار لقطات شاشة"}</button>
+ ${O.msg?`<div class="${O.err?"warnbox":"note"}" style="margin-top:6px">${esc(O.msg)}</div>`:""}
+ ${O.rows.length?`<h3 style="margin-top:12px">راجع قبل الحفظ (${O.rows.filter(r=>r.on).length}/${O.rows.length})</h3><div class="note">عدّل الرقم أو الوقت أو ألغِ التحديد. الأرقام المحظورة لا تُحفظ. إن كان الوقت فارغًا يُسجَّل بدون وقت.</div>
+ ${O.rows.map((r,i)=>{const st=ocrRowStatus(r);return `<div class="li" style="align-items:center;${st=="blocked"?"opacity:.55":""}"><label class="sw" style="margin:0"><input type="checkbox" data-ocr="on" data-i="${i}" ${r.on?"checked":""} ${st=="blocked"?"disabled":""}></label><div style="flex:1"><input data-ocr="ph" data-i="${i}" dir="ltr" value="${esc("+"+r.phone)}"><div class="row" style="margin-top:4px"><input type="date" data-ocr="rd" data-i="${i}" value="${esc(r.date)}"><input type="time" data-ocr="rt" data-i="${i}" value="${esc(r.time)}"></div><div class="note">${st=="blocked"?"محظور (لا ترسل)":st=="exists"?"موجود (يُسجَّل التواصل عليه بدون تكرار): "+esc(ttlTxt(findNum(r.phone))):"جهة جديدة"} · نص مقروء: <bdi dir="ltr">${esc(r.raw)}</bdi></div></div></div>`}).join("")}
+ <button class="btn p" data-act="ocrsave" style="margin-top:10px">حفظ المحدد كـ «تم التواصل» (${O.rows.filter(r=>r.on).length})</button>`:""}
+ ${O.res?`<div class="okbox" style="margin-top:8px">${esc(O.res)}</div>`:""}`}
+
+function sImp2(){const I=ui.imp2,R=I.R;const row=(t,v)=>v?`<div class="li"><div>${t}</div><b>${fmt(v)}</b></div>`:"";
+ return `<h3><span>معاينة دمج النسخة</span><button class="btn2" data-act="close">إغلاق</button></h3>
+ <div class="note">الملف فيه ${fmt(I.n)} جهة. الدمج لا يمحو شيئًا: التطابق بالرقم المنسَّق (آخر ٩ أرقام، بأي صيغة)، يُحتفظ بسجل الطرفين بدون تكرار، وبالمرحلة الأكثر تقدمًا وأحدث التواريخ، وتُوحَّد الوسوم. ما حذفته أنت سابقًا لا يعود، وما عطّلته يبقى معطّلًا. هذه معاينة فقط ولم يتغير شيء بعد.</div>
+ ${I.done?`<div class="okbox" style="margin:8px 0">${esc(I.done)}</div>${ui.undo?`<button class="btn2" data-act="impundo">↩️ تراجع عن هذه العملية</button>`:""}`:`
+ <div style="margin:8px 0">${row("جهات جديدة ستُضاف",R.na)}${row("جهات موجودة ستُدمج مع تغيير",R.nu)}${row("جهات مطابقة بدون أي تغيير",R.same)}${row("سجلات تواصل ستُضاف",R.hadd)}${row("جهات ستتقدم مرحلتها",R.stch)}${row("وسوم جديدة",R.tg)}${row("خطوات تجهيز جديدة",R.ob)}${row("قوالب جديدة",R.tp)}${row("قوالب سيُحدَّث نصها لأنها أحدث",R.tpm)}${row("برامج جديدة",R.pg)}${row("خطوط جديدة",R.ln)}${row("مراحل جديدة",R.st)}${row("مجموعات جديدة",R.gr)}${row("لغات جديدة",R.lg)}${row("أرقام جديدة في قائمة الحظر",R.bl)}${row("عناصر تُخطّيت لأنك حذفتها سابقًا",R.sk)}</div>
+ ${R.ch.length?`<div class="note">عينة من الجهات التي ستُدمج:</div>${R.ch.map(x=>`<div class="li"><bdi dir="ltr">+${esc(x.p)}</bdi><span class="note">+${x.hadd} سجل · ${esc(sn(x.st))}</span></div>`).join("")}`:""}
+ <button class="btn p" data-act="impapply" style="margin-top:10px">✅ تطبيق الدمج</button>
+ <div class="card" style="margin-top:12px;border:1px solid var(--bad,#b3261e)"><b>بديل: استبدال كل البيانات</b><div class="note">يمسح كل ما على هذا الجهاز ويضع محتوى الملف مكانه. استخدمه فقط لجهاز جديد أو فارغ.</div>
+ <label class="sw"><input type="checkbox" data-act="impsafe" ${I.safe?"checked":""}> تنزيل نسخة أمان من بياناتي الحالية قبل الاستبدال</label>
+ <button class="btn2 d" data-act="impreplace">استبدال كل البيانات…</button></div>`}`}
+
+function sNts(){const N=ui.nts||(ui.nts={q:"",t:""}),q=nq(N.q).trim();
+ const A=[];S.leads.forEach(l=>(l.nt||[]).forEach(x=>{if((!N.t||x.t==N.t)&&(!q||nq(x.x).includes(q)||nq(l.n).includes(q)||l.p.includes(q.replace(/\D/g,"")||"~")))A.push({l,x})}));A.sort((a,b)=>b.x.d.localeCompare(a.x.d));
+ return `<h3><span>📝 الملاحظات والاقتراحات (${fmt(A.length)})</span><button class="btn2" data-act="close">إغلاق</button></h3>
+ <input id="ntq" type="search" value="${esc(N.q)}" placeholder="بحث في النص أو اسم العميل أو رقمه">
+ <div class="chips" style="margin:8px 0"><button class="chip ${!N.t?"on":""}" data-act="ntf" data-k="">الكل</button>${Object.entries(NT).map(([k,v])=>`<button class="chip ${N.t==k?"on":""}" data-act="ntf" data-k="${k}">${v}</button>`).join("")}</div>
+ ${A.slice(0,100).map(({l,x})=>`<div class="li" style="align-items:flex-start"><div style="flex:1"><b data-act="openlead" data-p="${l.p}" style="cursor:pointer">${ttl(l)}</b> <span class="note">${esc(x.d)} · ${esc(NT[x.t]||x.t)}</span><div style="white-space:pre-wrap">${esc(x.x)}</div></div></div>`).join("")||`<div class="note">لا توجد ملاحظات بهذه المعايير.</div>`}${A.length>100?`<div class="note">يُعرض أول ١٠٠.</div>`:""}`}
+// ---------- share (outgoing + incoming)
+function copyText(t){if(!t.trim()){toast("لا يوجد نص للنسخ");return}
+ const fb=()=>{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;top:0;opacity:0";document.body.appendChild(a);a.focus();a.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();toast(ok?"تم نسخ الرسالة":"تعذّر النسخ، حدّد النص وانسخه يدويًا");return ok};
+ try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>toast("تم نسخ الرسالة")).catch(fb)}else fb()}catch(e){fb()}}
+async function shareData(tx,fn,mt,title){try{const f=new File([tx],fn,{type:mt});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title});return}
+  if(navigator.share){await navigator.share({title,text:tx.length<4000?tx:title});return}}catch(e){if(e&&e.name=="AbortError")return}
+ dlFile(tx,fn,mt);toast("المشاركة غير مدعومة هنا، تم تنزيل الملف")}
+function parseVcf(t){const rows=[];t=t.replace(/\r/g,"").replace(/=\n/g,"").replace(/\n[ \t]/g,"");
+ (t.match(/BEGIN:VCARD[\s\S]*?END:VCARD/gi)||[]).forEach(card=>{let name="";const tels=[];
+  card.split("\n").forEach(ln=>{const i=ln.indexOf(":");if(i<0)return;const key=ln.slice(0,i).toUpperCase(),val=ln.slice(i+1).trim();const qp=/QUOTED-PRINTABLE/.test(key);
+   const dec=v=>{if(!qp)return v;try{return decodeURIComponent(v.replace(/=([0-9A-F]{2})/gi,"%$1"))}catch(e){return v}};
+   if(/^FN[;:]?/.test(key+":")&&key.split(";")[0]=="FN")name=dec(val);else if(key.split(";")[0]=="N"&&!name)name=dec(val).split(";").filter(Boolean).reverse().join(" ");else if(key.split(";")[0]=="TEL"&&val)tels.push(val)});
+  tels.forEach(tl=>rows.push([name,tl]))});return rows}
+function shareLines(txt){return String(txt||"").split(/\n+/).map(l=>l.trim()).filter(Boolean).map(l=>{const g=l.match(new RegExp(PH.source,"g"))||[];return g.length>1&&!/[\t|]/.test(l)?g.join("\n"):l}).join("\n")}
+async function handleShare(force){if(!force&&!/[?&]share=1/.test(location.search))return false;
+ try{const c=await caches.open("wa-crm-share"),mr=await c.match("meta");if(!mr)return false;const meta=await mr.json();let text=meta.text||meta.title||meta.url||"",rows=[],fname="",sheetRows=null;
+  for(let i=0;i<(meta.files||[]).length;i++){const fr=await c.match("f"+i);if(!fr)continue;const blob=await fr.blob(),nm=meta.files[i].name||"file",f=new File([blob],nm,{type:blob.type});
+   if(/\.vcf$/i.test(nm)||/vcard/i.test(blob.type)){rows=rows.concat(parseVcf(await f.text()));fname=fname||nm}
+   else if(!sheetRows&&/\.(xlsx|xls|xlsm|ods|csv)$/i.test(nm)){sheetRows=await readFile(f);fname=fname||nm}
+   else if(/\.txt$/i.test(nm)||/^text\//.test(blob.type)){text+="\n"+await f.text()}}
+  for(const k of await c.keys())await c.delete(k);
+  if(/BEGIN:VCARD/i.test(text)){rows=rows.concat(parseVcf(text));text=text.replace(/BEGIN:VCARD[\s\S]*?END:VCARD/gi,"")}
+  history.replaceState(null,"",location.pathname);ui.tab=ui.tab||"home";
+  if(sheetRows&&sheetRows.length){startImport(sheetRows,fname);ui.note="وصل ملف من مشاركة: "+fname}
+  else if(rows.length){startImport([["الاسم","الهاتف"]].concat(rows),fname||"جهات اتصال مشاركة");ui.imp.hdr=true;ui.imp.map=["n","p"]}
+  else if(text.trim()){ui.prefill=shareLines(text);ui.sheet={t:"add"};ui.note="وصل نص من مشاركة. راجع الأرقام ثم اضغط إضافة."}
+  else return false;
+  render();toast("وصلت بيانات من تطبيق آخر");return true}catch(e){console.warn(e);return false}}
+function dueToast(){const n=S.leads.filter(isFu).length;if(n)toast("لديك "+n+" متابعة مستحقة اليوم")}
+function dlFile(tx,fn,mt){const u=URL.createObjectURL(new Blob([tx],{type:mt+";charset=utf-8"})),z=document.createElement("a");z.href=u;z.download=fn;document.body.appendChild(z);z.click();z.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+const L1=p=>S.leads.find(x=>x.p==p);
+function pickFile(accept,cb){const i=document.createElement("input");i.type="file";i.accept=accept;i.onchange=()=>{if(i.files[0])cb(i.files[0])};i.click()}
+async function takeSheet(f){try{const rows=await readFile(f);if(!rows.length){toast("الملف فارغ");return}startImport(rows,f.name);render()}catch(e){toast(e.message||"تعذرت قراءة الملف")}}
+document.addEventListener("input",e=>{const t=e.target;if(t.id=="msg")ui.draft=t.value;
+ else if(t.id=="ntq"){ui.nts.q=t.value;const c=t.selectionStart;render();const s=$("#ntq");s.focus();s.setSelectionRange(c,c)}
+ else if(t.id=="sq"){ui.sq=t.value;const c=t.selectionStart;render();const s=$("#sq");s.focus();s.setSelectionRange(c,c)}});
+async function ocrRun(files){const O=ui.ocr||(ui.ocr={rows:[],ln:curLn().n||"",k:"lp",g:"",fu:1});if(!files.length)return;O.busy=1;O.err=0;O.res="";O.msg="جارٍ تحميل القراءة الضوئية…";render();
+ try{for(let i=0;i<files.length;i++){const f=files[i];O.msg="قراءة اللقطة "+(i+1)+" من "+files.length+"…";render();
+  const L=await ocrLines(f,m=>{if(m.status=="recognizing text"){O.msg="قراءة اللقطة "+(i+1)+"/"+files.length+" · "+Math.round(m.progress*100)+"%";const x=document.querySelector("#sheet .note + .row");}}),
+   fd=f.lastModified?iso(new Date(f.lastModified)):today(),base=O.d||fd,R=parseShot(L,base);
+  R.forEach(r=>{const k=r.phone.slice(-9),ex=O.rows.find(x=>x.phone.slice(-9)==k);if(ex){if(!ex.time&&r.time)ex.time=r.time}else O.rows.push({...r,on:ocrRowStatus(r)!="blocked"})})}
+  O.msg=O.rows.length?"تمت القراءة. راجع الجدول قبل الحفظ.":"لم أجد أرقام صالحة في اللقطات. جرّب لقطة أوضح أو أكبر."}catch(x){O.err=1;O.msg="تعذّرت القراءة: "+(x&&x.message||x)}
+ O.busy=0;render()}
+document.addEventListener("change",e=>{const t=e.target,d=t.dataset;
+ if(d.ocr){const O=ui.ocr;if(!O)return;const r=O.rows[+d.i];if(d.ocr=="on")r.on=t.checked;else if(d.ocr=="ph"){const n=norm(t.value,S.set.cc);if(n.ok){r.phone=n.phone;r.raw=t.value}else{toast("رقم غير صالح");}}else if(d.ocr=="rd")r.date=t.value;else if(d.ocr=="rt")r.time=t.value;else if(d.ocr=="fu")O.fu=t.checked;else if(d.ocr=="d")O.d=t.value;else O[d.ocr]=t.value;render();return}
+ if(d.set){S.set[d.set]=t.value;if(["qs","qc","qk"].includes(d.set)){ui.skip=[];ui.focus=""}if(d.set=="theme")applyTheme();save();render()}
+ else if(d.fd){S.set.fd[d.fd]=t.value;save();render()}
+ else if(d.cl){S.set.cl[d.cl]=t.value;save()}
+ else if(d.act=="st"){setS(d.p,t.value);render()}
+ else if(d.act=="kn"||d.act=="pg"){const l=L1(d.p);if(l){l[d.act=="kn"?"k":"g"]=t.value;l.u=Date.now();save()}}
+ else if(d.act=="llang"){const l=L1(d.p);if(l){l.lang=t.value;l.u=Date.now();save();render()}}
+ else if(d.act=="qt"){ui.qtSel={p:ui.curP,id:t.value};S.set.qt=t.value;save();render()}
+ else if(t.id=="progs"){const nw=t.value.split("\n").map(x=>x.trim()).filter(Boolean);PGall().forEach(x=>{if(!nw.includes(x))tomb("pg",x)});nw.forEach(x=>untomb("pg",x));S.set.progs=nw;save()}
+ else if(d.l){const ln=S.set.lines[d.i];if(d.l=="lim")ln.lim=t.value?+t.value:"";else ln[d.l]=t.value.trim();save()}
+ else if(d.sn!=null){S.set.stages[d.sn].n=t.value.trim()||S.set.stages[d.sn].n;save()}
+ else if(d.rp){ui.rp[d.rp]=t.type=="checkbox"?(t.checked?1:0):t.value;render()}
+ else if(d.obn!=null){S.set.ob[d.obn].n=t.value.trim()||S.set.ob[d.obn].n;save()}
+ else if(d.tgn!=null){S.set.tags[d.tgn].n=t.value.trim()||S.set.tags[d.tgn].n;save()}
+ else if(d.sg!=null){S.set.stages[d.sg].g=t.value;save();render()}
+ else if(d.gn!=null){S.set.grp[d.gn].n=t.value.trim()||S.set.grp[d.gn].n;syncGN();save()}
+ else if(d.lgn){S.set.lg[d.lgn]=t.value.trim()||S.set.lg[d.lgn];syncLG();save()}
+ else if(d.sf){S.set.stages[d.i][d.sf]=t.checked?1:0;save()}
+ else if(d.f){const l=L1(d.p);if(l){l[d.f]=t.value.trim();l.u=Date.now();save()}}
+ else if(d.imap!=null){ui.imp.map[d.imap]=t.value;render()}
+ else if(t.id=="ihdr"){ui.imp.hdr=t.checked;const g=guessMap(ui.imp.rows);if(ui.imp.map.every(x=>!x))ui.imp.map=g.map;render()}
+ else if(t.id=="ik")ui.imp.k=t.value;else if(t.id=="ig")ui.imp.g=t.value;else if(t.id=="icc")ui.imp.cc=t.value;else if(t.id=="is")ui.imp.st=t.value;
+ else if(t.id=="file"&&t.files[0]){t.files[0].text().then(x=>{$("#imp").value=x})}
+ else if(t.id=="tfile"&&t.files[0]){t.files[0].text().then(x=>{$("#timp").value=x})}
+ else if(t.id=="sheetfile"&&t.files[0])takeSheet(t.files[0])});
+document.addEventListener("click",e=>{const ov=e.target.closest(".ov");if(ov&&e.target==ov){ui.sheet=null;ui.note="";render();return}
+ const b=e.target.closest("[data-act]");if(!b||b.tagName=="SELECT"||b.tagName=="OPTION")return;const a=b.dataset.act,p=b.dataset.p;
+ if(a=="tab")go(b.dataset.k);
+ else if(a=="gofu"){S.set.qs="fu";ui.skip=[];ui.focus="";save();go("send")}
+ else if(a=="gonew"){S.set.qs="new";ui.skip=[];ui.focus="";save();go("send")}
+ else if(a=="gostart"){S.set.qs=S.leads.some(isFu)?"fu":"new";ui.skip=[];ui.focus="";save();go("send")}
+ else if(a=="gohot"){S.set.ls="";go("contacts")}
+ else if(a=="send"||a=="manual"){const l=L1(p);if(!l)return;const man=a=="manual";
+  if(blk(p)){toast("هذا الرقم في قائمة عدم الإرسال");return}
+  if(gapLeft()>0)return;
+  const cur=curLn(),cl=cur.n||"?",lm=+cur.lim||+S.set.lim||40;
+  if(cntBy(cl)>=lm&&!confirm("هذا الخط وصل للحد اليومي. هل تريد المتابعة رغم ذلك؟"))return;
+  const txt=($("#msg")||{}).value||"";
+  S.set.nx=Date.now()+(+S.set.gap||0)*1000*(0.8+Math.random()*0.5);
+  if(!man)window.open("https://wa.me/"+p+"?text="+encodeURIComponent(txt),"_blank","noopener");
+  l.tp=ui.CT;l.l=today();l.f="";count(cl);lg(l,"wa",man?"لصق يدوي":"",today(),ui.CT,cl);
+  const nx=STG().some(y=>y.k==ADV[l.s])?ADV[l.s]:"";if(nx){setS(p,nx);if(+S.set.auto>0&&nx!="fu3")l.f=iso(new Date(Date.now()+S.set.auto*864e5))}
+  ui.focus="";ui.qtSel=null;save();render()}
+ else if(a=="rpt"){ui.sheet={t:"rpt"};ui.rp=ui.rp||{per:"week",from:today(),to:today(),k:"",c:"",ln:"",st:"",tp:"",all:0,uniq:0,fmt:"xlsx"};render()}
+ else if(a=="rpdl"||a=="rpsh"){if(!window.XLSX&&ui.rp.fmt!="csv"){toast("مكتبة إكسيل غير محمّلة، اختر CSV");return}const f=rptFile(ui.rp);if(!f.n){toast("لا توجد جهات تطابق هذه الفلاتر");return}
+  if(a=="rpsh")shareData(f.data,f.fn,f.mt,"تقرير التواصل");else{const u=URL.createObjectURL(new Blob([f.data],{type:f.mt})),z=document.createElement("a");z.href=u;z.download=f.fn;document.body.appendChild(z);z.click();z.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast("تم تجهيز "+f.fn)}}
+ else if(a=="copy"){copyText(($("#msg")||{}).value||"")}
+ else if(a=="tcopy"){const tx=$("#tx").value;copyText(fill({tx,b:$("#tb").value,pr:$("#tp").value},{n:b.dataset.n?"أحمد":""}))}
+ else if(a=="skip"){ui.skip.push(p);render()}
+ else if(a=="int"){setS(p,"interested");render()}
+ else if(a=="stg"){setS(p,b.dataset.s);render()}
+ else if(a=="regen"){ui.regen++;render()}
+ else if(a=="fset"){const l=L1(p);if(l){const d=b.dataset.d;l.f=d=="0"?"":dAdd(today(),+d);l.u=Date.now();if(d!="0")lg(l,"note","جدولة متابعة: "+l.f);save()}render()}
+ else if(a=="fdone"){const l=L1(p);if(l){l.f="";l.u=Date.now();save()}render()}
+ else if(a=="tog"){const t=b.dataset.t,i=b.dataset.i,s=S.set;let o=null;
+  if(t=="tg")o=s.tags[+i];else if(t=="st")o=s.stages[+i];else if(t=="gr")o=s.grp[+i];else if(t=="ln")o=s.lines[+i];else if(t=="tp")o=S.templates.find(x=>x.id==i);else if(t=="ob")o=s.ob[+i];
+  if(o){if(o.off)delete o.off;else o.off=1;o.u=Date.now();if(t=="gr")syncGN()}
+  else if(t=="lg"){s.lgoff=s.lgoff||{};if(s.lgoff[i])delete s.lgoff[i];else s.lgoff[i]=1}
+  else if(t=="pg"){s.pgoff=s.pgoff||[];s.pgoff=s.pgoff.includes(i)?s.pgoff.filter(x=>x!=i):s.pgoff.concat(i)}
+  if(t=="ln"&&s.lines[s.ol||0]&&s.lines[s.ol||0].off)s.ol=Math.max(0,s.lines.findIndex(x=>!x.off));
+  save();render()}
+ else if(a=="toff"){ui.toff=b.checked;render()}
+ else if(a=="sbadd"){const l=L1(p);if(l){const m=+b.dataset.m,base=l.sb&&l.sb>today()?l.sb:today();l.sb=addM(base,m);l.u=Date.now();lg(l,"note","تجديد الاشتراك +"+m+" شهر: ينتهي "+l.sb);save()}render()}
+ else if(a=="trset"){const l=L1(p);if(l){const d=+b.dataset.d,base=l.te&&l.te>today()?l.te:today();l.te=dAdd(base,d);l.u=Date.now();lg(l,"note","تجربة حتى "+l.te);save()}render()}
+ else if(a=="clr"){const l=L1(p);if(l){l[b.dataset.k]="";l.u=Date.now();save()}render()}
+ else if(a=="idle"){ui.sheet={t:"idle"};render()}
+ else if(a=="idset"){const I=ui.idle||(ui.idle={d:30,c:1});if(b.dataset.d)I.d=+b.dataset.d;if(b.dataset.c!=null)I.c=+b.dataset.c;render()}
+ else if(a=="dclose"){ui.dc=today();ui.sheet={t:"dclose"};render()}
+ else if(a=="dcgo"){ui.dc=dAdd(ui.dc||today(),+b.dataset.d);render()}
+ else if(a=="dccopy"){copyText(closeTxt(ui.dc||today()))}
+ else if(a=="dcshare"){shareData(closeTxt(ui.dc||today()),"close-"+(ui.dc||today())+".txt","text/plain","تقفيل اليوم")}
+ else if(a=="ocr"){ui.ocr=null;ui.sheet={t:"ocr"};render()}
+ else if(a=="ocrpick"){const i=document.createElement("input");i.type="file";i.accept="image/*";i.multiple=true;i.onchange=()=>ocrRun([...i.files]);i.click()}
+ else if(a=="ocrsave"){const O=ui.ocr,r=ocrSave();O.res="تم: "+r.u+" جهة موجودة سُجِّل عليها التواصل، "+r.a+" جهة جديدة أُضيفت"+(r.s?"، "+r.s+" تُخطّيت (محظورة أو مسجلة مسبقًا بنفس الوقت)":"")+".";O.rows=[];render()}
+ else if(a=="obstart"){const l=L1(p);if(l){l.obs=today();l.ob=l.ob||{};l.u=Date.now();save()}render()}
+ else if(a=="obstop"){const l=L1(p);if(l&&confirm("إيقاف التجهيز لهذا العميل؟ تبقى الخطوات المسجلة.")){l.obs="";l.u=Date.now();save()}render()}
+ else if(a=="obtog"){const l=L1(p);if(l){l.ob=l.ob||{};const k=b.dataset.k;if(l.ob[k])delete l.ob[k];else l.ob[k]=today();l.u=Date.now();save()}render()}
+ else if(a=="obnext"){const l=L1(p);if(l){const n=obProg(l).next;if(n){l.ob=l.ob||{};l.ob[n.k]=today();l.u=Date.now();lg(l,"note","تجهيز: "+n.n);save()}}render()}
+ else if(a=="obadd"){const n=$("#nob").value.trim();if(n&&!S.set.ob.some(x=>x.n==n)){untomb("ob",n);S.set.ob.push({k:"o_"+tid(),n});save()}render()}
+ else if(a=="obdel"){const x=S.set.ob[+b.dataset.i];if(x){const c=S.leads.filter(l=>l.ob&&l.ob[x.k]).length;if(confirm("حذف الخطوة «"+x.n+"»"+(c?" (مسجلة عند "+c+" عميل)":"")+"؟ لا يُحذف العملاء.")){tomb("ob",x.n);S.leads.forEach(l=>{if(l.ob&&l.ob[x.k]){delete l.ob[x.k];l.u=Date.now()}});S.set.ob.splice(+b.dataset.i,1);save()}}render()}
+ else if(a=="ntadd"){const l=L1(p),x=$("#ntx").value.trim();if(l&&x){(l.nt=l.nt||[]).push({id:tid(),d:$("#ntd").value||today(),t:$("#ntt").value,x,u:Date.now()});l.u=Date.now();save()}else toast("اكتب النص أولًا");render()}
+ else if(a=="ntedit"){const l=L1(p),n=(l&&l.nt||[]).find(y=>y.id==b.dataset.id);if(n){const v=prompt("تعديل النص",n.x);if(v!==null&&v.trim()){n.x=v.trim();n.u=Date.now();l.u=Date.now();save()}}render()}
+ else if(a=="ntdel"){const l=L1(p);if(l&&confirm("حذف هذه الملاحظة؟")){l.nt=(l.nt||[]).filter(y=>y.id!=b.dataset.id);(l.ntd=l.ntd||[]).push(b.dataset.id);l.u=Date.now();save()}render()}
+ else if(a=="nts"){ui.nts=null;ui.sheet={t:"nts"};render()}
+ else if(a=="ntf"){ui.nts=ui.nts||{q:"",t:""};ui.nts.t=b.dataset.k;render()}
+ else if(a=="tgnew"){const n=(prompt("اسم النشاط الجديد (مثل: محطة بنزين)")||"").trim();if(n){let t=S.set.tags.find(x=>x.n==n);if(!t){untomb("tg",n);t={k:"t_"+tid(),n};S.set.tags.push(t)}const l=p?L1(p):null;if(l){l.tg=l.tg||[];if(!l.tg.includes(t.k))l.tg.push(t.k);l.u=Date.now()}save()}render()}
+ else if(a=="tgtog"){const l=L1(p),k=b.dataset.k;if(l){l.tg=l.tg||[];l.tg=l.tg.includes(k)?l.tg.filter(x=>x!=k):l.tg.concat(k);l.u=Date.now();save()}render()}
+ else if(a=="tgf"){S.set.tf=S.set.tf==b.dataset.k?"":b.dataset.k;ui.more=100;save();render()}
+ else if(a=="tgadd"){const n=$("#ntg").value.trim();if(n&&!S.set.tags.some(t=>t.n==n)){untomb("tg",n);S.set.tags.push({k:"t_"+tid(),n});save()}render()}
+ else if(a=="tgdel"){const t=S.set.tags[+b.dataset.i];if(t){const c=S.leads.filter(l=>(l.tg||[]).includes(t.k)).length;if(confirm("حذف الوسم «"+t.n+"»"+(c?" من "+c+" جهة":"")+"؟ لا تُحذف الجهات.")){S.leads.forEach(l=>{if((l.tg||[]).includes(t.k)){l.tg=l.tg.filter(x=>x!=t.k);l.u=Date.now()}});tomb("tg",t.n);S.set.tags.splice(+b.dataset.i,1);if(S.set.tf==t.k)S.set.tf="";save()}}render()}
+ else if(a=="dups"){ui.dsel={};ui.sheet={t:"dup"};render()}
+ else if(a=="dmerge"){const gi=+b.dataset.g,G=findDups()[gi];if(!G)return;const keep=($("[name=dk"+gi+"]:checked")||{}).value||G.list.slice().sort((x,y)=>scoreL(y)-scoreL(x))[0].p;const drop=G.list.map(x=>x.p).filter(x=>x!=keep);
+  if(confirm("دمج "+G.list.length+" جهات في «"+ttlTxt(S.leads.find(x=>x.p==keep))+"»؟ يُحتفظ بسجل التواصل والملاحظات من الجميع، وتُحذف الجهات المدموجة.")){const n=mergeLeads(keep,drop);toast("تم دمج "+n+" جهة")}render()}
+ else if(a=="fu"){const l=L1(p);if(l)l.f=iso(new Date(Date.now()+b.dataset.d*864e5));setS(p,"later");render()}
+ else if(a=="unfocus"){ui.focus="";render()}
+ else if(a=="pick"){ui.qtSel={p,id:b.dataset.id};S.set.qt=b.dataset.id;if(ui.sheet){ui.focus=p;ui.sheet=null;ui.tab="send"}save();render();window.scrollTo(0,0)}
+ else if(a=="tosend"){ui.focus=p;ui.sheet=null;ui.tab="send";render();window.scrollTo(0,0)}
+ else if(a=="openlead"){ui.sheet={t:"lead",p};render()}
+ else if(a=="close"){ui.sheet=null;ui.note="";render()}
+ else if(a=="lk"){S.set.lk=b.dataset.k;save();ui.more=100;render()}
+ else if(a=="sc"){ui.sc=ui.sc==b.dataset.k?"":b.dataset.k;render()}
+ else if(a=="more"){ui.more+=100;render()}
+ else if(a=="bulk"){const k=$("#bk").value,g=$("#bg").value,s=$("#bs").value,tg=$("#btg").value;if(k||g||s||tg){ui.CF.forEach(l=>{if(k)l.k=k;if(g)l.g=g;if(tg&&!(l.tg||[]).includes(tg))l.tg=(l.tg||[]).concat(tg);if(s)setS(l.p,s);l.u=Date.now()});save();ui.note="تم التطبيق على "+ui.CF.length+" جهة"}render()}
+ else if(a=="addsheet"){ui.sheet={t:"add"};ui.note="";render()}
+ else if(a=="impfile")pickFile(".xlsx,.xls,.csv,.txt,.ods",takeSheet)
+ else if(a=="add"){ui.prefill="";const r=add(shareLines($("#bulk").value),$("#ak").value,$("#ag").value,$("#acc").value,$("#as").value);ui.note=addMsg(r);render()}
+ else if(a=="addmap"){const t=$("#bulk").value.trim();if(!t){toast("ألصق الصفوف أولًا");return}startImport(parseCSV(t),"");ui.prefill="";render()}
+ else if(a=="idoit"){const I=ui.imp;I.res=addRows(I.rows.slice(I.hdr?1:0),I.map,I.k,I.g,I.cc,I.st);render()}
+ else if(a=="fadd"){const cc=S.set.fd.c,r=add($("#fpaste").value,$("#fk").value,$("#fg").value,cc);ui.note=addMsg(r);render()}
+ else if(a=="gsearch"){const q=encodeURIComponent(b.dataset.q);window.open(b.dataset.t=="m"?"https://www.google.com/maps/search/"+q:"https://www.google.com/search?q="+q,"_blank","noopener")}
+ else if(a=="hadd"){const l=L1(p),t=$("#ht").value,d=$("#hd").value||today();if(l){lg(l,t,$("#ho").value.trim(),d);if($("#hs").checked&&STG().some(x=>x.k==t)){setS(p,t);if(t=="sent")l.l=d}save()}render()}
+ else if(a=="hdel"){const l=L1(p);if(l&&l.h){l.h.splice(+b.dataset.i,1);l.u=Date.now();save()}render()}
+ else if(a=="del"){if(confirm("حذف هذه الجهة؟ (رقمها لن يُحظر ما لم تكن في قائمة عدم الإرسال)")){S.leads=S.leads.filter(x=>x.p!=p);ui.sheet=null;save()}render()}
+ else if(a=="ladd"){S.set.lines.push({n:"خط جديد",cc:""});save();render()}
+ else if(a=="ldel"){if(confirm("حذف هذا الخط؟")){tomb("ln",(S.set.lines[+b.dataset.i]||{}).n);S.set.lines.splice(b.dataset.i,1);S.set.ol=0;save()}render()}
+ else if(a=="sdel"){const x=S.set.stages[+b.dataset.i];if(x){const n=S.leads.filter(l=>l.s==x.k).length;if(n>0){ui.sheet={t:"mv",kind:"s",k:x.k}}else if(confirm("حذف المرحلة «"+x.n+"»؟")){delStage(x.k,"")}}render()}
+ else if(a=="gdel"){const g=S.set.grp[+b.dataset.i];if(g){const n=STG().filter(x=>x.g==g.k).length;if(n>0){ui.sheet={t:"mv",kind:"g",k:g.k}}else if(confirm("حذف المجموعة «"+g.n+"»؟")){tomb("gr",g.n);delGrp(g.k,"")}}render()}
+ else if(a=="mvdo"){const m=ui.sheet,to=$("#mvt").value;if(!to){toast("اختر الوجهة أولًا");return}if(confirm("تأكيد النقل ثم الحذف؟")){if(m.kind=="s")delStage(m.k,to);else delGrp(m.k,to);ui.sheet=null}render()}
+ else if(a=="gadd"){const n=$("#ngn").value.trim();if(n){S.set.grp.push({k:"g_"+tid(),n});syncGN();save()}render()}
+ else if(a=="lgadd"){const k=$("#nlk").value.trim().toLowerCase().replace(/[^a-z0-9-]/g,""),n=$("#nln").value.trim();if(k&&n&&!S.set.lg[k]){S.set.lg[k]=n;S.set.lgdel=(S.set.lgdel||[]).filter(x=>x!=k);syncLG();save()}else toast("أدخل رمزًا جديدًا واسمًا");render()}
+ else if(a=="lgdel"){const k=b.dataset.k;if(confirm("حذف اللغة «"+lgName(k)+"»؟ الجهات والقوالب عليها تصير «تلقائي».")){delete S.set.lg[k];(S.set.lgdel=S.set.lgdel||[]).push(k);S.leads.forEach(l=>{if(l.lang==k){l.lang="";l.u=Date.now()}});S.templates.forEach(t=>{if(t.lang==k){t.lang="";t.u=Date.now()}});Object.keys(S.set.cl).forEach(c=>{if(S.set.cl[c]==k)S.set.cl[c]=""});syncLG();save()}render()}
+ else if(a=="hedit"){const l=L1(p),h=l&&l.h&&l.h[+b.dataset.i];if(h){const v=prompt("تعديل الملاحظة",h.o||"");if(v!==null){h.o=v.trim();const d2=prompt("التاريخ (YYYY-MM-DD)",h.d);if(d2&&/^\d{4}-\d{2}-\d{2}$/.test(d2.trim()))h.d=d2.trim();l.u=Date.now();save()}}render()}
+ else if(a=="sadd"){const n=$("#nsn").value.trim();if(n){let k="c_"+tid();STG().push({k,n,g:$("#nsg").value,r:0,p:0,x:0});save()}render()}
+ else if(a=="bladd"){const n=norm($("#blin").value);if(n.ok){if(!blk(n.phone))S.set.bl.push(n.phone);const l=L1(n.phone);if(l){l.s="dnc";l.u=Date.now()}save();ui.note="تمت إضافة الرقم لقائمة عدم الإرسال"}else ui.note="رقم غير صالح";render()}
+ else if(a=="unb"){if(confirm("إلغاء الحظر عن هذا الرقم؟")){S.set.bl=S.set.bl.filter(x=>x!=p);const l=L1(p);if(l&&l.s=="dnc"){l.s="new";l.u=Date.now()}save()}render()}
+ else if(a=="dl"){dlFile(bk(),"wa-sender-backup-"+today()+".json","application/json");S.set.exp=Date.now();save();ui.note="تم تجهيز الملف";render()}
+ else if(a=="csv"){const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
+  dlFile("\ufeff"+["الاسم","الهاتف","الدولة","النوع","البرنامج","اللغة","المرحلة","العنوان","الملاحظات","المتابعة","آخر إرسال"].map(q).join(",")+"\n"+S.leads.map(l=>[l.n,"+"+l.p,l.c,KN[l.k]||"",l.g,LANGS[leadLang(l)],sn(l.s),l.a,l.o,l.f,l.l].map(q).join(",")).join("\n"),"wa-sender-leads-"+today()+".csv","text/csv")}
+ else if(a=="exp"){S.set.exp=Date.now();save();ui.out=bk();render();const o=$("#out");o.select();try{navigator.clipboard.writeText(ui.out)}catch(x){try{document.execCommand("copy")}catch(y){}}}
+ else if(a=="imp"){try{const d=JSON.parse($("#imp").value);if(!d||typeof d!="object"||(!Array.isArray(d.leads)&&!Array.isArray(d.templates)))throw 0;const ws=$("#impset").checked;ui.imp2={d,ws,R:mergePreview(d,ws),n:(d.leads||[]).length,done:"",safe:1};ui.sheet={t:"imp2"}}catch(x){ui.note="النص غير صالح. تأكد من نسخ النسخة كاملة."}render()}
+ else if(a=="impapply"){const I=ui.imp2;ui.undo=snapAll();const R=merge(I.d,I.ws);applyTheme();I.done="تم الدمج: أضيفت "+R.na+" جهة، ودُمجت "+R.nu+" جهة موجودة، وأضيف "+R.hadd+" سجل تواصل.";render()}
+ else if(a=="impreplace"){const I=ui.imp2;if(I.safe)dlFile(bk(),"wa-crm-safety-before-replace-"+today()+".json","application/json");
+  if(!confirm("استبدال كل بيانات هذا الجهاز ("+S.leads.length+" جهة) ببيانات الملف ("+I.n+" جهة)؟ سيُمسح ما على هذا الجهاز غير الموجود في الملف."+(I.safe?" تم تنزيل نسخة أمان من بياناتك الحالية.":" لم تُنزَّل نسخة أمان!")))return;
+  ui.undo=snapAll();replaceAll(I.d,I.ws);I.done="تم الاستبدال: "+S.leads.length+" جهة.";render()}
+ else if(a=="impsafe"){ui.imp2.safe=b.checked}
+ else if(a=="impundo"){if(ui.undo&&confirm("التراجع عن آخر دمج أو استبدال؟")){restoreAll(ui.undo);ui.undo=null;ui.imp2.done="تم التراجع. البيانات كما كانت قبل العملية."}render()}
+ else if(a=="clip"){try{navigator.clipboard.readText().then(v=>{if(v&&v.trim()){const b=$("#bulk");b.value=(b.value?b.value+"\n":"")+v;toast("تم اللصق")}else toast("الحافظة فارغة")}).catch(()=>toast("المتصفح لم يسمح بقراءة الحافظة، ألصق يدويًا في المربع"))}catch(x){toast("اللصق غير مدعوم، ألصق يدويًا")}}
+ else if(a=="bshare"){S.set.exp=Date.now();save();shareData(bk(),"wa-sender-backup-"+today()+".json","application/json","نسخة مرسل واتساب")}
+ else if(a=="tshare"){shareData(JSON.stringify(S.templates.map(({ti,b,pr,g,st,lang,tx})=>({ti,b,pr,g,st,lang,tx})),null,1),"wa-templates-"+today()+".json","application/json","قوالب مرسل واتساب")}
+ else if(a=="texp"){dlFile(JSON.stringify(S.templates.map(({ti,b,pr,g,st,lang,tx})=>({ti,b,pr,g,st,lang,tx})),null,1),"wa-templates-"+today()+".json","application/json")}
+ else if(a=="timp"){try{ui.note=`تم استيراد ${importTemplates($("#timp").value)} قالب`}catch(x){ui.note="النص غير صالح (JSON)."}render()}
+ else if(a=="tsave"){const ti=$("#ti").value.trim(),tx=$("#tx").value.trim();if(!ti||!tx){toast("العنوان والنص مطلوبان");return}
+  let t=S.templates.find(x=>x.id==S.set.te);if(!t){t={id:tid()};S.templates.push(t)}
+  Object.assign(t,{ti,b:$("#tb").value.trim(),pr:$("#tp").value.trim(),tx,g:$("#tg").value,st:$("#ts").value,lang:$("#tl").value,dr:$("#td").checked?1:0,ord:$("#tor").value,u:Date.now()});if(!t.ord)delete t.ord;S.set.te="";ui.dk="";save();render()}
+ else if(a=="tprev"){const tx=$("#tx").value,pv=$("#prev");pv.style.display="block";pv.textContent="مع اسم:\n"+fill({tx,b:$("#tb").value,pr:$("#tp").value},{n:"أحمد"})+"\n\nبدون اسم:\n"+fill({tx,b:$("#tb").value,pr:$("#tp").value},{n:""})}
+ else if(a=="tedit"){S.set.te=b.dataset.id;render();window.scrollTo(0,0)}
+ else if(a=="tnew"){S.set.te="";render()}
+ else if(a=="tord"){S.set.to=b.dataset.v=="u"?"u":"m";save();render()}
+ else if(a=="tpin"){const t=S.templates.find(x=>x.id==b.dataset.id);if(t){if(t.pin)delete t.pin;else t.pin=1;t.u=Date.now();save()}render()}
+ else if(a=="tmv"){const g=tsort(S.templates.filter(t=>ui.toff||!t.off)),i=g.findIndex(x=>x.id==b.dataset.id),j=i+(+b.dataset.d),A=g[i],B=g[j];if(A&&B&&!!A.pin==!!B.pin){const p=S.templates.indexOf(A),q=S.templates.indexOf(B);S.templates[p]=B;S.templates[q]=A;A.u=B.u=Date.now();save()}render()}
+ else if(a=="tdel"){if(confirm("حذف هذا القالب؟")){tomb("tp",b.dataset.id);S.templates=S.templates.filter(x=>x.id!=b.dataset.id);S.set.te="";ui.dk="";save()}render()}
+ else if(a=="install"&&ui.inst){ui.inst.prompt();ui.inst=null;render()}});
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ui.inst=e;if(ui.tab=="set")render()});
+setInterval(()=>{const b=$("#sendbtn");if(!b)return;const g=gapLeft();b.disabled=g>0;b.textContent=g>0?"انتظر "+g+" ث":"فتح واتساب وإرسال"},1000);
+window.__ready=(async()=>{await DB.open();let d=null;try{d=await DB.load()}catch(e){}
+ if(d){S=Object.assign(S,d);S.set=S.set||{}}
+ else{try{const r=localStorage.getItem(KEY_OLD);if(r){const o=JSON.parse(r);S.leads=o.leads||[];S.templates=o.templates||[];S.set=o.set||{};ui.migrated=S.leads.length}}catch(e){}}
+ defaults();seedTemplates();seedTemplates2();seedTemplates3();applyTheme();try{DB.write()}catch(e){}
+ if(!S.set.fd)S.set.fd={a:"مطاعم",c:"EG",city:"",x:""};
+ render();handleShare();dueToast();if(ui.migrated)toast("تم نقل "+ui.migrated+" جهة من المرسل القديم (النسخة القديمة لم تُمسّ)");
+ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+ if("serviceWorker"in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{})})();
+
+</script>
+</body>
+</html>
