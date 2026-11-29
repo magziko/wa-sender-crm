@@ -190,16 +190,33 @@ function norm(raw,cc){let s=String(raw).replace(/[\u0660-\u0669]/g,d=>d.charCode
  if(s.startsWith("00"))s="+"+s.slice(2);const L=window.libphonenumber;
  if(L){const p=L.parsePhoneNumberFromString(s,cc||S.set.cc);if(p&&p.isValid())return{ok:1,phone:p.number.slice(1),country:p.country||"",type:p.getType()||""};return{ok:0}}
  const d=s.replace(/\D/g,"");return{ok:d.length>=8,phone:d,country:"",type:""}}
-function add(txt,k,g,cc,st){const r={a:0,d:0,x:0,f:0,b:0,ds:0};
- txt.split(/\n+/).forEach(line=>{line=line.trim();if(!line)return;
-  const R=/\+?[\d\u0660-\u0669][\d\s\-().\u0660-\u0669]{6,}/,cells=/[\t|]/.test(line)?line.split(/\t|\|/).map(x=>x.trim()).filter(Boolean):[line],pc=cells.find(c=>R.test(c));if(!pc){r.x++;return}const m=pc.match(R);
-  const first=pc.replace(m[0],"").replace(/^[\s,;:\-–،]+|[\s,;:\-–،]+$/g,""),oth=(first?[first]:[]).concat(cells.filter(c=>c!==pc));
-  const n=norm(m[0],cc);if(!n.ok){r.x++;return}
-  if(blk(n.phone)){r.b++;return}
-  const ex=S.leads.find(l=>l.p==n.phone);if(ex){r.d++;if(ex.s!="new"||ex.l)r.ds++;return}
+const PLBL=/(?:^|\s)(?:tel|phone|mobile|mob|cell|whatsapp|whats\s?app|wa|name|no|number|هاتف|تليفون|تلفون|موبايل|جوال|محمول|واتساب|واتس|رقم|الاسم|اسم|ت|م)\s*[:：.\-–]?(?=\s|$)/gi;
+const cleanNm=s=>String(s||"").replace(/[|:;：،,]/g," ").replace(PLBL," ").replace(/[\u200e\u200f\u202a-\u202e]/g,"").replace(/\s+/g," ").replace(/^[\s\-–—.،,;:()\[\]]+|[\s\-–—.،,;:()\[\]]+$/g,"").trim();
+// one text cell -> {ph:[{raw,n}],before,after}; any spacing/format, name before or after
+function splitPhone(cell,cc){const t=_dg(String(cell||"")).replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,"").replace(/[|;：,،]/g," ").replace(/(\d)(?=[A-Za-z\u0600-\u06FF])|([A-Za-z\u0600-\u06FF])(?=[\d+])/g,(m,x,y)=>m+" ").trim();
+ const tk=t.split(/\s+/).filter(Boolean),PL=x=>/^[+(]?[\d()\-.]*\d[\d()\-.]*$/.test(x)||x=="+",ph=[],used=new Array(tk.length).fill(false);
+ let i=0;while(i<tk.length){if(!PL(tk[i])){i++;continue}let j=i;while(j<tk.length&&PL(tk[j]))j++;
+  let s=i,found=0;while(s<j){let ok=0;for(let e=j;e>s;e--){const raw=tk.slice(s,e).join(" "),dg=raw.replace(/\D/g,"").length;if(dg<7||dg>15)continue;
+    if(e-s>1&&/^\d{1,2}$/.test(tk[s])&&!/^[+(]/.test(tk[s])){const r2=tk.slice(s+1,e).join(" "),n2=norm(r2,cc);if(n2.ok){const n1=norm(raw,cc);if(!n1.ok||n1.phone!=n2.phone||tk[s].length==1||/^0/.test(tk[s+1])){s++;ok=-1;break}}}
+    const n=norm(raw,cc);if(n.ok){ph.push({raw,n});for(let q=s;q<e;q++)used[q]=true;s=e;ok=1;found=1;break}}
+   if(ok==-1)continue;if(!ok)s++}
+  i=j}
+ let fi=used.indexOf(true),li=used.lastIndexOf(true);
+ const before=fi<0?t:tk.slice(0,fi).filter((x,q)=>!used[q]).join(" "),after=fi<0?"":tk.slice(li+1).filter((x,q)=>!used[li+1+q]).join(" "),mid=fi<0?"":tk.slice(fi,li+1).filter((x,q)=>!used[fi+q]).join(" ");
+ return{ph,before:cleanNm(before),after:cleanNm((mid+" "+after).trim())}}
+function add(txt,k,g,cc,st){const r={a:0,d:0,x:0,f:0,b:0,ds:0};let pend="";
+ const addOne=(n,oth,raw)=>{if(blk(n.phone)){r.b++;return}
+  const ex=S.leads.find(l=>l.p==n.phone);if(ex){r.d++;if(ex.s!="new"||ex.l)r.ds++;if(!ex.n&&oth[0])ex.n=oth[0];return}
   const land=n.type=="FIXED_LINE";if(land)r.f++;
-  S.leads.unshift({n:oth[0]||"",a:oth[1]||"",o:oth.slice(2).join(" - "),p:n.phone,c:n.country,t:n.type,s:land?"nowa":(st||"new"),k:k||"",g:g||"",l:"",f:"",u:Date.now()});r.a++});
- save();return r}
+  S.leads.unshift({n:oth[0]||"",a:oth[1]||"",o:oth.slice(2).join(" - "),p:n.phone,c:n.country,t:n.type,s:land?"nowa":(st||"new"),k:k||"",g:g||"",l:"",f:"",u:Date.now()});r.a++};
+ String(txt||"").split(/\r?\n+/).forEach(line=>{line=line.trim();if(!line)return;
+  const cells=/[\t|]/.test(line)?line.split(/\t|\|/).map(x=>x.trim()).filter(Boolean):[line];let hit=null;
+  for(const c of cells){const sp=splitPhone(c,cc);if(sp.ph.length){hit={c,sp};break}}
+  if(!hit){const t=cleanNm(line);if(t&&t.length<=60&&!/\d{5,}/.test(_dg(t))){if(pend)r.x++;pend=t}else r.x++;return}
+  const sp=hit.sp,own=sp.before||sp.after,rest=cells.filter(c=>c!==hit.c).map(cleanNm).filter(Boolean);
+  let oth=[];const nm=own||pend;pend="";if(nm)oth.push(nm);if(sp.before&&sp.after)oth.push(sp.after);oth=oth.concat(rest);
+  sp.ph.forEach((p,i)=>addOne(p.n,i?[oth[0]||""]:oth,p.raw))});
+ if(pend)r.x++;save();return r}
 const addMsg=r=>`تمت إضافة ${r.a} · مكرر ${r.d}`+(r.ds?` (منها ${r.ds} سبق التواصل معها)`:"")+` · غير صالح ${r.x}`+(r.b?` · محظور (لا ترسل) ${r.b}`:"")+(r.f?` · أرضي (استُبعد) ${r.f}`:"");
 // ---------- messages
 const GV=["السلام عليكم","السلام عليكم ورحمة الله","السلام عليكم ورحمة الله وبركاته"];
@@ -366,30 +383,37 @@ function importTemplates(txt){const d=JSON.parse(txt),arr=Array.isArray(d)?d:(d.
 const OCRB=()=>new URL("ocr/",location.href).href.replace(/\/$/,"");
 let _ocrW=null;
 function ocrLoad(){return window.Tesseract?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement("script");s.src="ocr/tesseract.min.js";s.onload=res;s.onerror=()=>rej(new Error("ملفات القراءة الضوئية غير موجودة بجانب التطبيق (مجلد ocr)"));document.head.appendChild(s)})}
-async function ocrWorker(prog){await ocrLoad();if(!_ocrW)_ocrW=await Tesseract.createWorker("eng",1,{workerPath:OCRB()+"/worker.min.js",corePath:OCRB(),langPath:OCRB(),gzip:true,workerBlobURL:false,logger:m=>{if(prog&&m.status)prog(m)}});return _ocrW}
+let _ocrAra=false;
+async function ocrWorker(prog){await ocrLoad();if(!_ocrW){try{const r=await fetch("ocr/ara.traineddata.gz",{method:"HEAD",cache:"no-store"});_ocrAra=r.ok}catch(e){_ocrAra=false}
+ _ocrW=await Tesseract.createWorker(_ocrAra?"eng+ara":"eng",1,{workerPath:OCRB()+"/worker.min.js",corePath:OCRB(),langPath:OCRB(),gzip:true,workerBlobURL:false,logger:m=>{if(prog&&m.status)prog(m)}})}return _ocrW}
 async function ocrLines(blob,prog){const w=await ocrWorker(prog),r=await w.recognize(blob),L=[];
  (r.data.blocks||[]).forEach(b=>(b.paragraphs||[]).forEach(p=>(p.lines||[]).forEach(l=>L.push({t:l.text||"",y:(l.bbox.y0+l.bbox.y1)/2,x:l.bbox.x0}))));
  if(!L.length&&r.data.text)r.data.text.split(/\n/).forEach((t,i)=>L.push({t,y:i,x:0}));return L}
 const _dg=s=>String(s).replace(/[\u0660-\u0669]/g,d=>d.charCodeAt(0)-1632).replace(/[\u06F0-\u06F9]/g,d=>d.charCodeAt(0)-1776);
+function shotName(s){let t=String(s||"").replace(/\d{1,2}\s*:\s*\d{2}\s*([AaPp]\.?\s?[Mm]\.?|ص|م)?/g," ").replace(/\+?\d[\d\s\-().]{5,}\d/g," ").replace(/[|:;>»«<~_*•·✓✔\u200e\u200f\u202a-\u202e\[\](){}"'`=\/\\@#]/g," ").replace(/\s+/g," ").trim();
+ t=t.replace(/^[\-–—.,،؛!?؟\s]+|[\-–—.,،؛!?؟\s]+$/g,"");if((t.match(/[A-Za-z\u0600-\u06FF]/g)||[]).length<2)return"";
+ if(/^(yesterday|today|أمس|امس|اليوم|you|أنت|انت|video|photo|صورة|فيديو|delivered|read|sent|تم الإرسال|تم الارسال)$/i.test(t))return"";return t.slice(0,40)}
 // pure parser: lines [{t,y}] -> rows [{p(raw),phone,ok,time,date,why}]
 function parseShot(L,baseDate){const out=[],R=/\+?\d[\d\s\-().]{6,}\d/g,TM=/(\d{1,2})\s*[:.]\s*(\d{2})\s*([AaPp]\.?\s?[Mm]\.?|ص|م)?/;
- L.forEach(l=>{let t=_dg(l.t||""),tm="";
+ const SL=L.map((l,i)=>({i,y:l.y,t:_dg(l.t||"")})).sort((p,q)=>p.y-q.y),gaps=[];for(let i=1;i<SL.length;i++)gaps.push(SL[i].y-SL[i-1].y);gaps.sort((p,q)=>p-q);const med=gaps.length?gaps[gaps.length>>1]:0;
+ L.forEach((l,Li)=>{let t=_dg(l.t||""),tm="";
   const m=t.match(/(\d{1,2})\s*:\s*(\d{2})\s*([AaPp]\.?\s?[Mm]\.?|ص|م)?/);
   if(m){let h=+m[1],mi=+m[2],ap=(m[3]||"").replace(/[.\s]/g,"").toLowerCase();if(mi<60&&h<=24){if((ap=="pm"||ap=="م")&&h<12)h+=12;if((ap=="am"||ap=="ص")&&h==12)h=0;tm=String(h%24).padStart(2,"0")+":"+String(mi).padStart(2,"0");t=t.replace(m[0]," | ")}}
   let d=baseDate;if(/yesterday|أمس|امس/i.test(t))d=dAdd(baseDate,-1);
   const ms=t.match(R)||[];
-  ms.forEach(raw=>{const n=norm(raw,S.set.cc);if(!n.ok)return;out.push({raw:raw.trim(),phone:n.phone,time:tm,date:d,y:l.y})});
+  ms.forEach(raw=>{const n=norm(raw,S.set.cc);if(!n.ok)return;const i=t.indexOf(raw);out.push({raw:raw.trim(),phone:n.phone,time:tm,date:d,y:l.y,nm:shotName(t.slice(0,Math.max(0,i)))||"",li:Li})});
   if(!ms.length&&tm)out.push({time:tm,date:d,y:l.y,only:1})});
+ out.forEach(x=>{if(x.only||x.nm)return;const k=SL.findIndex(s=>s.i==x.li);if(k<1)return;const pv=SL[k-1];if(med&&SL[k].y-pv.y>med*2.6)return;if(/\d{7,}/.test(pv.t.replace(/[\s\-().+]/g,"")))return;const nm=shotName(pv.t);if(nm)x.nm=nm});
  const nums=out.filter(x=>!x.only),tms=out.filter(x=>x.only);
  nums.forEach(x=>{if(x.time)return;let best=null,bd=1e9;tms.forEach(t=>{const dd=Math.abs(t.y-x.y);if(dd<bd){bd=dd;best=t}});if(best&&bd<60){x.time=best.time}});
- const seen=new Map();nums.forEach(x=>{const k=x.phone.slice(-9),o=seen.get(k);if(!o)seen.set(k,x);else if(!o.time&&x.time)o.time=x.time});
+ const seen=new Map();nums.forEach(x=>{const k=x.phone.slice(-9),o=seen.get(k);if(!o)seen.set(k,x);else{if(!o.time&&x.time)o.time=x.time;if(!o.nm&&x.nm)o.nm=x.nm}});
  return[...seen.values()]}
 const findNum=p=>S.leads.find(x=>x.p==p)||(p.length>=9?S.leads.find(x=>x.p.length>=9&&x.p.slice(-9)==p.slice(-9)):null);
 function ocrRowStatus(r){const l=findNum(r.phone);return blk(r.phone)||(l&&blk(l.p))?"blocked":l?"exists":"new"}
 function ocrSave(){const O=ui.ocr,ln=O.ln,n={a:0,u:0,s:0};
  O.rows.forEach(r=>{if(!r.on)return;let p=r.phone;if(blk(p)){n.s++;return}
   let l=findNum(p);if(l&&blk(l.p)){n.s++;return}const d=r.date||today(),tm=r.time||"";
-  if(!l){const nn=norm("+"+p,S.set.cc);l={n:"",a:"",o:"",p,c:nn.country||"",t:nn.type||"",s:"new",k:O.k||"",g:O.g||"",l:"",f:"",u:Date.now()};S.leads.unshift(l);n.a++}else n.u++;
+  if(!l){const nn=norm("+"+p,S.set.cc);l={n:(r.name||"").trim(),a:"",o:"",p,c:nn.country||"",t:nn.type||"",s:"new",k:O.k||"",g:O.g||"",l:"",f:"",u:Date.now()};S.leads.unshift(l);n.a++}else{n.u++;if(!l.n&&(r.name||"").trim())l.n=r.name.trim()}
   l.h=l.h||[];if(l.h.some(h=>h.t=="wa"&&h.d==d&&(h.tm||"")==tm&&(h.ln||"")==(ln||""))){n.s++;return}
   l.h.push({d,t:"wa",o:"من لقطة شاشة",ln,...(tm?{tm}:{})});
   if(!l.l||d>l.l)l.l=d;if(l.s=="new"){l.s="sent";if(O.fu&&+S.set.auto>0&&!l.f)l.f=dAdd(d,+S.set.auto)}
@@ -621,7 +645,15 @@ function vSend(){const st=S.set.qs,co=S.set.qc||"";let tp,body="";
   ${n>=lm?`<div class="warnbox"><b>⚠️ الخط «${esc(cl)}» وصل للحد اليومي (${n}/${lm}). يُفضّل التوقف أو تغيير الخط.</b></div>`:n>=lm*.8?`<div class="warnbox"><b>⚠️ الخط «${esc(cl)}» اقترب من الحد اليومي (${n}/${lm}).</b></div>`:""}
   ${due&&st!="fu"&&!ui.focus?`<div class="okbox"><b>📅 لديك ${due} متابعة مستحقة اليوم</b> <button class="btn2 p" data-act="gofu" style="margin-inline-start:8px">عرض المتابعات</button></div>`:""}
   ${ui.focus?`<button class="btn2" data-act="unfocus" style="margin-top:6px">عودة للصف</button>`:""}</div>`+body+`</div>`}
-function hits(l){const q=nq(ui.sq).trim();if(!q)return[];const dq=q.replace(/\D/g,"").replace(/^0+/,"");return Object.keys(FN).filter(k=>k=="p"?(dq.length>=3&&l.p.includes(dq)):k=="nt"?nq(ntTxt(l)).includes(q):nq(l[k]).includes(q))}
+const DIAL={EG:"20",SA:"966",BH:"973",AE:"971",KW:"965",QA:"974",OM:"968",JO:"962",LB:"961",MA:"212",DZ:"213",TN:"216",LY:"218",SD:"249",IQ:"964",SY:"963",YE:"967",PS:"970",TR:"90",GB:"44",US:"1",IN:"91",PK:"92",AF:"93",TZ:"255"};
+function natNum(l){const p=String(l.p||""),d=DIAL[l.c];if(d&&p.startsWith(d))return p.slice(d.length);const a=Object.values(DIAL).sort((x,y)=>y.length-x.length).find(x=>p.startsWith(x));return a?p.slice(a.length):p}
+function phoneMatch(l,raw){const d=String(raw).replace(/\D/g,"");if(d.length<2)return false;const p=String(l.p||"");
+ if(d.startsWith("00")){const i=d.slice(2);return i.length>=2&&p.includes(i)}
+ if(d.startsWith("0")){const t=d.replace(/^0+/,"");if(!t)return false;const n=natNum(l);return n.startsWith(t)||(t.length>=3&&p.includes(t))}
+ return d.length>=3?p.includes(d):natNum(l).startsWith(d)}
+const isPhoneQ=q=>/^[\s+\d()\-.\u0660-\u0669]+$/.test(q)&&q.replace(/\D/g,"").length>=2;
+function hits(l){const q=nq(ui.sq).trim();if(!q)return[];const ph=isPhoneQ(q),tk=q.split(/\s+/).filter(Boolean);
+ return Object.keys(FN).filter(k=>k=="p"?(ph&&phoneMatch(l,q)):k=="nt"?tk.every(w=>nq(ntTxt(l)).includes(w)):tk.every(w=>nq(l[k]).includes(w)))}
 const nq=s=>String(s||"").toLowerCase().replace(/[\u064B-\u065F\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[\u0660-\u0669]/g,d=>d.charCodeAt(0)-1632);
 const FN={n:"الاسم",p:"الهاتف",a:"العنوان",o:"الملاحظات",nt:"سجل الملاحظات"};
 function vContacts(){const ls=S.set.ls||"",lk=S.set.lk||"",lgp=S.set.pf||"";
@@ -813,7 +845,7 @@ function sOcr(){const O=ui.ocr||(ui.ocr={rows:[],ln:curLn().n||"",k:"lp",g:"",fu
  <button class="btn p" data-act="ocrpick" ${O.busy?"disabled":""} style="margin-top:8px">${O.busy?"جارٍ القراءة…":"اختيار لقطات شاشة"}</button>
  ${O.msg?`<div class="${O.err?"warnbox":"note"}" style="margin-top:6px">${esc(O.msg)}</div>`:""}
  ${O.rows.length?`<h3 style="margin-top:12px">راجع قبل الحفظ (${O.rows.filter(r=>r.on).length}/${O.rows.length})</h3><div class="note">عدّل الرقم أو الوقت أو ألغِ التحديد. الأرقام المحظورة لا تُحفظ. إن كان الوقت فارغًا يُسجَّل بدون وقت.</div>
- ${O.rows.map((r,i)=>{const st=ocrRowStatus(r);return `<div class="li" style="align-items:center;${st=="blocked"?"opacity:.55":""}"><label class="sw" style="margin:0"><input type="checkbox" data-ocr="on" data-i="${i}" ${r.on?"checked":""} ${st=="blocked"?"disabled":""}></label><div style="flex:1"><input data-ocr="ph" data-i="${i}" dir="ltr" value="${esc("+"+r.phone)}"><div class="row" style="margin-top:4px"><input type="date" data-ocr="rd" data-i="${i}" value="${esc(r.date)}"><input type="time" data-ocr="rt" data-i="${i}" value="${esc(r.time)}"></div><div class="note">${st=="blocked"?"محظور (لا ترسل)":st=="exists"?"موجود (يُسجَّل التواصل عليه بدون تكرار): "+esc(ttlTxt(findNum(r.phone))):"جهة جديدة"} · نص مقروء: <bdi dir="ltr">${esc(r.raw)}</bdi></div></div></div>`}).join("")}
+ ${O.rows.map((r,i)=>{const st=ocrRowStatus(r);return `<div class="li" style="align-items:center;${st=="blocked"?"opacity:.55":""}"><label class="sw" style="margin:0"><input type="checkbox" data-ocr="on" data-i="${i}" ${r.on?"checked":""} ${st=="blocked"?"disabled":""}></label><div style="flex:1"><input data-ocr="nm" data-i="${i}" placeholder="الاسم (اختياري)" value="${esc(r.name||"")}" style="margin-bottom:4px"><input data-ocr="ph" data-i="${i}" dir="ltr" value="${esc("+"+r.phone)}"><div class="row" style="margin-top:4px"><input type="date" data-ocr="rd" data-i="${i}" value="${esc(r.date)}"><input type="time" data-ocr="rt" data-i="${i}" value="${esc(r.time)}"></div><div class="note">${st=="blocked"?"محظور (لا ترسل)":st=="exists"?"موجود (يُسجَّل التواصل عليه بدون تكرار): "+esc(ttlTxt(findNum(r.phone))):"جهة جديدة"} · نص مقروء: <bdi dir="ltr">${esc(r.raw)}</bdi></div></div></div>`}).join("")}
  <button class="btn p" data-act="ocrsave" style="margin-top:10px">حفظ المحدد كـ «تم التواصل» (${O.rows.filter(r=>r.on).length})</button>`:""}
  ${O.res?`<div class="okbox" style="margin-top:8px">${esc(O.res)}</div>`:""}`}
 
@@ -874,11 +906,11 @@ async function ocrRun(files){const O=ui.ocr||(ui.ocr={rows:[],ln:curLn().n||"",k
  try{for(let i=0;i<files.length;i++){const f=files[i];O.msg="قراءة اللقطة "+(i+1)+" من "+files.length+"…";render();
   const L=await ocrLines(f,m=>{if(m.status=="recognizing text"){O.msg="قراءة اللقطة "+(i+1)+"/"+files.length+" · "+Math.round(m.progress*100)+"%";const x=document.querySelector("#sheet .note + .row");}}),
    fd=f.lastModified?iso(new Date(f.lastModified)):today(),base=O.d||fd,R=parseShot(L,base);
-  R.forEach(r=>{const k=r.phone.slice(-9),ex=O.rows.find(x=>x.phone.slice(-9)==k);if(ex){if(!ex.time&&r.time)ex.time=r.time}else O.rows.push({...r,on:ocrRowStatus(r)!="blocked"})})}
+  R.forEach(r=>{const k=r.phone.slice(-9),ex=O.rows.find(x=>x.phone.slice(-9)==k);if(ex){if(!ex.time&&r.time)ex.time=r.time;if(!ex.name&&r.nm)ex.name=r.nm}else O.rows.push({...r,name:r.nm||"",on:ocrRowStatus(r)!="blocked"})})}
   O.msg=O.rows.length?"تمت القراءة. راجع الجدول قبل الحفظ.":"لم أجد أرقام صالحة في اللقطات. جرّب لقطة أوضح أو أكبر."}catch(x){O.err=1;O.msg="تعذّرت القراءة: "+(x&&x.message||x)}
  O.busy=0;render()}
 document.addEventListener("change",e=>{const t=e.target,d=t.dataset;
- if(d.ocr){const O=ui.ocr;if(!O)return;const r=O.rows[+d.i];if(d.ocr=="on")r.on=t.checked;else if(d.ocr=="ph"){const n=norm(t.value,S.set.cc);if(n.ok){r.phone=n.phone;r.raw=t.value}else{toast("رقم غير صالح");}}else if(d.ocr=="rd")r.date=t.value;else if(d.ocr=="rt")r.time=t.value;else if(d.ocr=="fu")O.fu=t.checked;else if(d.ocr=="d")O.d=t.value;else O[d.ocr]=t.value;render();return}
+ if(d.ocr){const O=ui.ocr;if(!O)return;const r=O.rows[+d.i];if(d.ocr=="on")r.on=t.checked;else if(d.ocr=="ph"){const n=norm(t.value,S.set.cc);if(n.ok){r.phone=n.phone;r.raw=t.value}else{toast("رقم غير صالح");}}else if(d.ocr=="nm")r.name=t.value;else if(d.ocr=="rd")r.date=t.value;else if(d.ocr=="rt")r.time=t.value;else if(d.ocr=="fu")O.fu=t.checked;else if(d.ocr=="d")O.d=t.value;else O[d.ocr]=t.value;render();return}
  if(d.set){S.set[d.set]=t.value;if(["qs","qc","qk"].includes(d.set)){ui.skip=[];ui.focus=""}if(d.set=="theme")applyTheme();save();render()}
  else if(d.fd){S.set.fd[d.fd]=t.value;save();render()}
  else if(d.cl){S.set.cl[d.cl]=t.value;save()}

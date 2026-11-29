@@ -67,3 +67,6 @@ Also: offers for an introductory meeting / online demo, for the YouTube tutorial
 
 v1.7.4: added template t_yt_channel (YouTube channel promo, verbatim + signature).
 v1.7.4: language order of bilingual templates varies per contact/send (field ord: ""=auto, a, e, n=fixed). Contact cards and mixed templates are fixed (n).
+
+v1.7.5: search: any phone format (010.., +20 10.., 0020.., spaces/dashes, Arabic digits, last digits), name by any part and every word.
+v1.7.5: paste/add numbers: name before or after the number, any format/spacing (+, 00, (), dashes, dots, Arabic digits, labels), name on the line above, several numbers per line. Screenshot import: name before the number is read and saved (editable in the review list); Arabic text reading added (ocr/ara.traineddata.gz).
