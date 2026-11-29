@@ -1,4 +1,4 @@
-const V="wa-crm-v24",SH="wa-crm-share",F=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","libphonenumber-mobile.js","xlsx.mini.min.js"];
+const V="wa-crm-v25",SH="wa-crm-share",F=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","libphonenumber-mobile.js","xlsx.mini.min.js"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(F.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=V&&x.indexOf("wa-crm-v")==0).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 async function takeShare(req){try{const fd=await req.formData(),c=await caches.open(SH);for(const k of await c.keys())await c.delete(k);
