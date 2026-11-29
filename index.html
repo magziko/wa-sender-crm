@@ -206,7 +206,7 @@ function splitPhone(cell,cc){const t=_dg(String(cell||"")).replace(/[\u200e\u200
  return{ph,before:cleanNm(before),after:cleanNm((mid+" "+after).trim())}}
 function add(txt,k,g,cc,st){const r={a:0,d:0,x:0,f:0,b:0,ds:0};let pend="";
  const addOne=(n,oth,raw)=>{if(blk(n.phone)){r.b++;return}
-  const ex=S.leads.find(l=>l.p==n.phone);if(ex){r.d++;if(ex.s!="new"||ex.l)r.ds++;if(!ex.n&&oth[0])ex.n=oth[0];return}
+  const ex=S.leads.find(l=>hasP(l,n.phone));if(ex){r.d++;if(ex.s!="new"||ex.l)r.ds++;if(!ex.n&&oth[0])ex.n=oth[0];return}
   const land=n.type=="FIXED_LINE";if(land)r.f++;
   S.leads.unshift({n:oth[0]||"",a:oth[1]||"",o:oth.slice(2).join(" - "),p:n.phone,c:n.country,t:n.type,s:land?"nowa":(st||"new"),k:k||"",g:g||"",l:"",f:"",u:Date.now()});r.a++};
  String(txt||"").split(/\r?\n+/).forEach(line=>{line=line.trim();if(!line)return;
@@ -247,18 +247,25 @@ const wkStart=s=>{const d=new Date(s+"T12:00:00");return dAdd(s,-((d.getDay()+1)
 function rptRange(r){const t=today();if(r.per=="today")return[t,t];if(r.per=="yest"){const y=dAdd(t,-1);return[y,y]}
  if(r.per=="week"){const w=wkStart(t);return[w,dAdd(w,6)]}if(r.per=="lweek"){const w=wkStart(t);return[dAdd(w,-7),dAdd(w,-1)]}
  return[r.from||"0000-00-00",r.to||"9999-99-99"]}
-const RPT_HDR=["التاريخ","الوقت","الاسم","الهاتف","الدولة","النوع","البرنامج","المرحلة الحالية","القالب","الخط","نوع التواصل","موعد المتابعة","ملاحظات","عدد مرات التواصل"];
+const LOG_HDR=["تاريخ التواصل","اسم العميل","رقم التواصل","نوع العميل","الرخصة او اليوزر نيم","البرنامج","سبب التواصل","ملخص  محادثة العميل","الوقت المستغرق في الخدمة","الموظف","نوع الخدمة مدفوع او مجاني","تاريخ المتابعة القادمة","ملاحظات"],EXPK={lp:"عميل محتمل",lc:"عميل نهائي",dp:"موزع محتمل",dc:"موزع"},
+ mdy=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");return m?(+m[2])+"/"+(+m[3])+"/"+m[1]:(s||"")},
+ ap12=s=>{const m=/^(\d{1,2}):(\d{2})$/.exec(s||"");if(!m)return s||"";const h=+m[1];return((h%12)||12)+":"+m[2]+" "+(S.set.apm=="en"?(h>=12?"PM":"AM"):(h>=12?"م":"ص"))},
+ phOut=l=>{const p=String(l.p||"");return(l.c=="EG"||(!l.c&&p.startsWith("20")))&&p.startsWith("20")?p.slice(2):p},
+ RPT_HDR=["التاريخ","الوقت","الاسم","الهاتف","الدولة","النوع","البرنامج","المرحلة الحالية","القالب","الخط","نوع التواصل","موعد المتابعة","ملاحظات","عدد مرات التواصل"];
 function rptRows(r){const[a,b]=rptRange(r),out=[];
  S.leads.forEach(l=>{if(r.k&&l.k!=r.k||r.c&&l.c!=r.c||r.st&&l.s!=r.st)return;
   const hs=(l.h||[]).filter(h=>h.d>=a&&h.d<=b&&(r.all||h.t=="wa"||h.t=="sent")&&(!r.ln||h.ln==r.ln)&&(!r.tp||h.tp==r.tp));
-  const mk=(h,n)=>{const t=S.templates.find(x=>x.id==h.tp);return[h.d,h.tm||"",l.n||"",l.p?"+"+l.p:"",l.c?cn(l.c):"",KN[l.k]||"",l.g||"",sn(l.s),t?t.ti:"",h.ln||"",LT[h.t]||h.t,l.f||"",[h.o,l.o].filter(Boolean).join(" | "),n]};
+  const mk=(h,n)=>{const t=S.templates.find(x=>x.id==h.tp);if(r.lay!="old"){const w=[mdy(h.d),l.n||"",phOut(l),EXPK[l.k]||"",l.lic||"",l.g||"",h.why||(h.t=="support"?"دعم فني":""),h.sum||"",h.dur||(h.te&&h.tm?ap12(h.tm)+" - "+ap12(h.te):h.te&&!h.tm?ap12(h.te):ap12(h.tm)),h.emp||S.set.emp||"",h.pay||"",mdy(l.f),[h.o,l.o,(l.xp||[]).length?"أرقام أخرى: "+l.xp.map(x=>phOut({p:x.p,c:x.c})+(x.lb?" ("+x.lb+")":"")).join("، "):""].filter(Boolean).join(" | ")];w.sk=h.d+(h.tm||"");return w}const w=[h.d,h.tm||"",l.n||"",l.p?"+"+l.p:"",l.c?cn(l.c):"",KN[l.k]||"",l.g||"",sn(l.s),t?t.ti:"",h.ln||"",LT[h.t]||h.t,l.f||"",[h.o,l.o].filter(Boolean).join(" | "),n];w.sk=h.d+(h.tm||"");return w};
   if(!hs.length)return;hs.sort((x,y)=>(x.d+(x.tm||"")).localeCompare(y.d+(y.tm||"")));
   if(r.uniq)out.push(mk(hs[hs.length-1],hs.length));else hs.forEach(h=>out.push(mk(h,hs.length)))});
- return out.sort((x,y)=>(x[0]+x[1]).localeCompare(y[0]+y[1]))}
-function rptFile(r){const rows=rptRows(r),[a,b]=rptRange(r),nm="wa-report-"+(a==b?a:a+"_"+b);
- if(r.fmt=="csv"){const q=v=>'"'+String(v).replace(/"/g,'""')+'"';return{fn:nm+".csv",mt:"text/csv",data:"\ufeff"+[RPT_HDR].concat(rows).map(x=>x.map(q).join(",")).join("\r\n"),n:rows.length}}
- const ws=XLSX.utils.aoa_to_sheet([RPT_HDR].concat(rows));ws["!cols"]=[11,7,22,17,12,14,16,18,26,12,14,12,30,10].map(w=>({wch:w}));
- const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,"تقرير التواصل");
+ return out.sort((x,y)=>x.sk.localeCompare(y.sk))}
+const rptHd=r=>r.lay=="old"?RPT_HDR:LOG_HDR;
+const tsvCell=v=>String(v==null?"":v).replace(/[\t\r\n]+/g," ");
+const rptTsv=r=>[rptHd(r)].concat(rptRows(r)).map(x=>x.map(tsvCell).join("\t")).join("\n");
+function rptFile(r){const rows=rptRows(r),[a,b]=rptRange(r),nm=(r.lay=="old"?"wa-report-":"support-log-")+(a==b?a:a+"_"+b),HD=r.lay=="old"?RPT_HDR:LOG_HDR;
+ if(r.fmt=="csv"){const q=v=>'"'+String(v).replace(/"/g,'""')+'"';return{fn:nm+".csv",mt:"text/csv",data:"\ufeff"+[HD].concat(rows).map(x=>x.map(q).join(",")).join("\r\n"),n:rows.length}}
+ const ws=XLSX.utils.aoa_to_sheet([HD].concat(rows));ws["!cols"]=(r.lay=="old"?[11,7,22,17,12,14,16,18,26,12,14,12,30,10]:[13,24,15,13,18,16,18,30,14,12,16,14,30]).map(w=>({wch:w}));
+ const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,r.lay=="old"?"تقرير التواصل":"سجل الدعم");
  return{fn:nm+".xlsx",mt:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",data:new Uint8Array(XLSX.write(wb,{bookType:"xlsx",type:"array"})),n:rows.length}}
 const hk=x=>[x.d,x.t,x.tm||"",x.ln||"",x.tp||"",x.o||""].join("|");
 const hunion=(a,b)=>{a=a||[];b=b||[];const r=a.slice(),ca={},cb={};a.forEach(x=>{const k=hk(x);ca[k]=(ca[k]||0)+1});b.forEach(x=>{const k=hk(x);cb[k]=(cb[k]||0)+1;if(cb[k]>(ca[k]||0))r.push(x)});return r};
@@ -292,6 +299,7 @@ function scoreL(l){return (l.h||[]).length*3+(sf(l.s).p?5:0)+(l.s!="new"?2:0)+(l
 function mergeLeads(keepP,dropPs){const k=S.leads.find(x=>x.p==keepP);if(!k)return 0;let n=0;
  dropPs.forEach(dp=>{const d=S.leads.find(x=>x.p==dp);if(!d||d===k)return;
   k.h=uh((k.h||[]).concat(d.h||[]));
+  {const xs=(k.xp||[]).slice();[{p:d.p,c:d.c,lb:"من جهة مدموجة"}].concat(d.xp||[]).forEach(y=>{if(y.p!=k.p&&!xs.some(z=>z.p==y.p))xs.push(y)});if(xs.length)k.xp=xs}
   ["n","a","g","k","t","lang","lr"].forEach(f=>{if(!k[f]&&d[f])k[f]=d[f]});
   if(d.o&&d.o!=k.o)k.o=[k.o,d.o].filter(Boolean).join(" | ");
   k.tg=[...new Set((k.tg||[]).concat(d.tg||[]))];
@@ -307,7 +315,7 @@ function mergeLeads(keepP,dropPs){const k=S.leads.find(x=>x.p==keepP);if(!k)retu
   S.leads=S.leads.filter(x=>x!==d);n++});
  k.u=Date.now();save();return n}
 // ---------- backup
-const bk=()=>JSON.stringify({v:3,leads:S.leads,templates:S.templates,lines:S.set.lines,progs:S.set.progs,bl:S.set.bl,stages:S.set.stages,grp:S.set.grp,tags:S.set.tags,ob:S.set.ob,lgoff:S.set.lgoff||{},pgoff:S.set.pgoff||[],lg:S.set.lg,lgdel:S.set.lgdel||[],cl:S.set.cl,sdel:S.set.sdel||[],sdn:S.set.sdn||{},del:S.set.del||{},set:{lim:S.set.lim,gap:S.set.gap,cc:S.set.cc,av:S.set.av,auto:S.set.auto,to:S.set.to}});
+const bk=()=>JSON.stringify({v:3,leads:S.leads,templates:S.templates,lines:S.set.lines,progs:S.set.progs,bl:S.set.bl,stages:S.set.stages,grp:S.set.grp,tags:S.set.tags,ob:S.set.ob,lgoff:S.set.lgoff||{},pgoff:S.set.pgoff||[],lg:S.set.lg,lgdel:S.set.lgdel||[],cl:S.set.cl,sdel:S.set.sdel||[],sdn:S.set.sdn||{},del:S.set.del||{},set:{emp:S.set.emp||"",apm:S.set.apm||"",lim:S.set.lim,gap:S.set.gap,cc:S.set.cc,av:S.set.av,auto:S.set.auto,to:S.set.to}});
 const tomb=(t,v)=>{if(!v)return;const D=S.set.del||(S.set.del={});D[t]=D[t]||[];if(!D[t].includes(v))D[t].push(v)};
 const untomb=(t,v)=>{const D=S.set.del;if(D&&D[t])D[t]=D[t].filter(x=>x!=v)};
 const obSteps=()=>(S.set.ob||[]).filter(x=>!x.off);
@@ -326,6 +334,7 @@ function pickStage(e,l){const se=e.s,sl=l.s;if(se==sl)return se;if(se=="dnc"||sl
 function mergeTwo(e,l,R,M){const ne=l.u||0,oe=e.u||0,newer=ne>oe;const before=JSON.stringify(e),h0=(e.h||[]).length;
  const l2={...l,tg:(l.tg||[]).map(k=>M.tg[k]||(S.set.tags.some(t=>t.k==k)?k:null)).filter(Boolean),s:M.st[l.s]||l.s,tp:l.tp?(M.tp[l.tp]||l.tp):"",h:(l.h||[]).map(x=>x.tp?{...x,tp:M.tp[x.tp]||x.tp}:x)};
  e.h=hunion(e.h,l2.h);
+ if((l2.xp||[]).length){const xs=(e.xp||[]).slice();l2.xp.forEach(y=>{if(y.p!=e.p&&!xs.some(z=>z.p==y.p))xs.push(y)});e.xp=xs}
  ["a","g","k","t","c","lang"].forEach(f=>{if(!e[f]&&l2[f])e[f]=l2[f]});
  if(!e.n&&l2.n)e.n=l2.n;else if(l2.n&&e.n&&l2.n!=e.n&&!(e.o||"").includes(l2.n))e.o=[e.o,"اسم آخر: "+l2.n].filter(Boolean).join(" | ");
  if(l2.o&&l2.o!=e.o&&!(e.o||"").includes(l2.o))e.o=[e.o,l2.o].filter(Boolean).join(" | ");
@@ -408,7 +417,8 @@ function parseShot(L,baseDate){const out=[],R=/\+?\d[\d\s\-().]{6,}\d/g,TM=/(\d{
  nums.forEach(x=>{if(x.time)return;let best=null,bd=1e9;tms.forEach(t=>{const dd=Math.abs(t.y-x.y);if(dd<bd){bd=dd;best=t}});if(best&&bd<60){x.time=best.time}});
  const seen=new Map();nums.forEach(x=>{const k=x.phone.slice(-9),o=seen.get(k);if(!o)seen.set(k,x);else{if(!o.time&&x.time)o.time=x.time;if(!o.nm&&x.nm)o.nm=x.nm}});
  return[...seen.values()]}
-const findNum=p=>S.leads.find(x=>x.p==p)||(p.length>=9?S.leads.find(x=>x.p.length>=9&&x.p.slice(-9)==p.slice(-9)):null);
+const hasP=(x,p)=>x.p==p||(x.xp||[]).some(y=>y.p==p);
+const findNum=p=>S.leads.find(x=>hasP(x,p))||(p.length>=9?S.leads.find(x=>x.p.length>=9&&x.p.slice(-9)==p.slice(-9)):null);
 function ocrRowStatus(r){const l=findNum(r.phone);return blk(r.phone)||(l&&blk(l.p))?"blocked":l?"exists":"new"}
 function ocrSave(){const O=ui.ocr,ln=O.ln,n={a:0,u:0,s:0};
  O.rows.forEach(r=>{if(!r.on)return;let p=r.phone;if(blk(p)){n.s++;return}
@@ -653,7 +663,7 @@ function phoneMatch(l,raw){const d=String(raw).replace(/\D/g,"");if(d.length<2)r
  return d.length>=3?p.includes(d):natNum(l).startsWith(d)}
 const isPhoneQ=q=>/^[\s+\d()\-.\u0660-\u0669]+$/.test(q)&&q.replace(/\D/g,"").length>=2;
 function hits(l){const q=nq(ui.sq).trim();if(!q)return[];const ph=isPhoneQ(q),tk=q.split(/\s+/).filter(Boolean);
- return Object.keys(FN).filter(k=>k=="p"?(ph&&phoneMatch(l,q)):k=="nt"?tk.every(w=>nq(ntTxt(l)).includes(w)):tk.every(w=>nq(l[k]).includes(w)))}
+ return Object.keys(FN).filter(k=>k=="p"?(ph&&(phoneMatch(l,q)||(l.xp||[]).some(x=>phoneMatch({p:x.p,c:x.c||l.c},q)))):k=="nt"?tk.every(w=>nq(ntTxt(l)).includes(w)):tk.every(w=>nq(l[k]).includes(w)))}
 const nq=s=>String(s||"").toLowerCase().replace(/[\u064B-\u065F\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[\u0660-\u0669]/g,d=>d.charCodeAt(0)-1632);
 const FN={n:"الاسم",p:"الهاتف",a:"العنوان",o:"الملاحظات",nt:"سجل الملاحظات"};
 function vContacts(){const ls=S.set.ls||"",lk=S.set.lk||"",lgp=S.set.pf||"";
@@ -702,6 +712,8 @@ function vSet(){const old=S.leads.length&&(!S.set.exp||Date.now()-S.set.exp>6048
  <label>الفاصل الأدنى بين رسالتين (ثوانٍ، يتغير عشوائيًا بنسبة بسيطة)</label><input type="number" min="0" data-set="gap" value="${S.set.gap}">
  <label>تنويع افتتاحية «السلام عليكم» تلقائيًا</label><select data-set="av"><option value="1" ${S.set.av!="0"?"selected":""}>مفعّل</option><option value="0" ${S.set.av=="0"?"selected":""}>متوقف</option></select>
  <label>موعد متابعة تلقائي بعد الإرسال (أيام، 0 = إيقاف)</label><input type="number" min="0" data-set="auto" value="${S.set.auto}">
+ <label>اسم الموظف الافتراضي (لعمود «الموظف» في ملف التصدير)</label><input data-set="emp" value="${esc(S.set.emp||"")}">
+ <label>رمز الوقت في ملف التصدير</label><select data-set="apm"><option value="" ${S.set.apm!="en"?"selected":""}>ص / م (10:53 ص - 2:10 م)</option><option value="en" ${S.set.apm=="en"?"selected":""}>AM / PM (10:53 AM - 2:10 PM)</option></select>
  <label>الدولة الافتراضية للأرقام المحلية</label><select data-set="cc">${CC.map(c=>`<option value="${c}" ${c==S.set.cc?"selected":""}>${flag(c)} ${esc(cn(c))}</option>`).join("")}</select>
  <label>المظهر</label><select data-set="theme"><option value="auto" ${S.set.theme=="auto"?"selected":""}>تلقائي</option><option value="light" ${S.set.theme=="light"?"selected":""}>فاتح</option><option value="dark" ${S.set.theme=="dark"?"selected":""}>داكن</option></select></div>
  <div class="card"><h2>لغة كل دولة</h2><div class="note" style="margin-bottom:8px">اللغة الافتراضية لجهات كل دولة، وعليها تُقترح القوالب. يمكن تغييرها لكل جهة على حدة.</div>${CC.map(c=>`<div class="row" style="margin-bottom:4px;align-items:center"><span>${flag(c)} ${esc(cn(c))}</span><select data-cl="${c}">${lgOpts(S.set.cl[c])}</select></div>`).join("")}</div>
@@ -727,6 +739,8 @@ function vSet(){const old=S.leads.length&&(!S.set.exp||Date.now()-S.set.exp>6048
 function sLead(){const l=S.leads.find(x=>x.p==ui.sheet.p);if(!l)return"";const h=(l.h||[]).slice().sort((a,b)=>b.d.localeCompare(a.d));
  return `<h3><span>${ttl(l)}</span><button class="btn2" data-act="close">إغلاق</button></h3>
  <div class="note">${flag(l.c)} ${esc(l.c?cn(l.c):"")} ${l.t?"· "+(l.t=="MOBILE"?"موبايل":l.t=="FIXED_LINE"?"أرضي":"غير محدد"):""}</div>
+ ${l.n?"":`<div class="warnbox" style="margin:6px 0"><b>هذه الجهة بدون اسم</b><div class="row" style="align-items:end;margin-top:4px"><div style="flex:2 1 160px"><input id="nmq" placeholder="اكتب الاسم"></div><button class="btn2 p" data-act="nmsave" data-p="${l.p}">حفظ الاسم</button></div></div>`}
+ <button class="btn2" data-act="mrgopen" data-p="${l.p}" style="margin:2px 0 6px">🔗 دمج في جهة موجودة (كرقم إضافي)</button>
  <label>الاسم / الشركة</label><input data-f="n" data-p="${l.p}" value="${esc(l.n)}">
  <div class="row"><div><label>النوع</label>${so(`data-act="kn" data-p="${l.p}"`,KO(),l.k,"—")}</div><div><label>البرنامج</label>${so(`data-act="pg" data-p="${l.p}"`,PO(),l.g,"—")}</div></div>
  <div class="row"><div><label>اللغة (تلقائي حسب الدولة)</label><select data-act="llang" data-p="${l.p}">${lgOpts(l.lang,"تلقائي: "+lgName(leadLang(l)))}</select></div></div>
@@ -746,12 +760,19 @@ function sLead(){const l=S.leads.find(x=>x.p==ui.sheet.p);if(!l)return"";const h
  <div class="chips" style="margin:6px 0;flex-wrap:wrap;overflow:visible"><button class="chip" data-act="trset" data-d="7" data-p="${l.p}">تجربة ٧ أيام</button><button class="chip" data-act="trset" data-d="15" data-p="${l.p}">١٥ يومًا</button><button class="chip" data-act="trset" data-d="30" data-p="${l.p}">٣٠ يومًا</button><button class="chip" data-act="clr" data-k="te" data-p="${l.p}">مسح التجربة</button></div>${l.sb?`<div class="note">${subTxt(l.sb)}</div>`:""}${l.te?`<div class="note">${trTxt(l.te)}</div>`:""}</div>
  <label>الوسوم</label><div class="chips">${S.set.tags.filter(t=>!t.off).map(t=>`<button class="chip ${(l.tg||[]).includes(t.k)?"on":""}" data-act="tgtog" data-p="${l.p}" data-k="${t.k}">${esc(t.n)}</button>`).join("")||``}<button class="chip" data-act="tgnew" data-p="${l.p}">＋ نشاط جديد</button></div>${recsHtml(l,false)}
  ${l.lr||REASON[l.s]?`<label>السبب / ملاحظة المرحلة</label><input data-f="lr" data-p="${l.p}" value="${esc(l.lr||"")}">`:""}
+ <div style="border:1px solid var(--line,#ddd);border-radius:10px;padding:8px;margin:6px 0"><b style="font-size:13px">📞 أرقام إضافية (${(l.xp||[]).length})</b><div class="note">الرقم الأساسي: <bdi dir="ltr">+${esc(l.p)}</bdi> (يُستخدم للإرسال). الأرقام الإضافية تدخل في البحث وتمنع التكرار وتظهر في ملف التصدير.</div>
+ ${(l.xp||[]).map((x,i)=>`<div class="li" style="align-items:center"><div style="flex:1"><bdi dir="ltr">+${esc(x.p)}</bdi> ${x.lb?`<span class="note">${esc(x.lb)}</span>`:""}</div><div class="fix"><button class="btn2" data-act="xpmain" data-p="${l.p}" data-i="${i}">جعله أساسيًا</button> <a class="btn2" href="https://wa.me/${esc(x.p)}" target="_blank" rel="noopener">واتساب</a> <button class="btn2 d" data-act="xpdel" data-p="${l.p}" data-i="${i}" aria-label="حذف">✕</button></div></div>`).join("")}
+ <div class="row" style="align-items:end"><div style="flex:2 1 150px"><label>رقم جديد</label><input id="xpn" dir="ltr" placeholder="+20 100 123 4567"></div><div><label>الوصف (اختياري)</label><input id="xpl" placeholder="مثلًا: المحاسب"></div></div><button class="btn2 p" data-act="xpadd" data-p="${l.p}" style="margin-top:4px">إضافة رقم</button></div>
+ <label>الرخصة أو اسم المستخدم (اليوزر نيم)</label><input data-f="lic" data-p="${l.p}" value="${esc(l.lic||"")}">
  <label>العنوان</label><input data-f="a" data-p="${l.p}" value="${esc(l.a)}"><label>الملاحظات</label><input data-f="o" data-p="${l.p}" value="${esc(l.o)}">
  <div class="row" style="margin-top:10px"><button class="btn2 p" data-act="tosend" data-p="${l.p}">📨 إرسال لهذا العميل</button><button class="btn2 d" data-act="del" data-p="${l.p}">حذف الجهة</button></div>
  <h3 style="margin-top:14px">سجل التواصل</h3>
  <div class="row" style="align-items:end"><div><label>التاريخ</label><input type="date" id="hd" value="${today()}"></div><div><label>النوع</label>${so('id="ht"',Object.entries(LT),"meeting")}</div><div style="flex:2 1 160px"><label>ملاحظة</label><input id="ho"></div></div>
+ <datalist id="dlw">${[...new Set(["تسويق برنامج","دعم فني","ربط مع الزكاة"].concat(S.leads.flatMap(x=>(x.h||[]).map(y=>y.why).filter(Boolean))))].map(x=>`<option value="${esc(x)}">`).join("")}</datalist>
+ <div class="row"><div><label>سبب التواصل</label><input id="hw" list="dlw"></div><div><label>الوقت من</label><input type="time" id="htm"></div><div><label>إلى (اختياري)</label><input type="time" id="hte"></div></div>
+ <label>ملخص محادثة العميل</label><input id="hm"><div class="row"><div><label>الموظف</label><input id="he" value="${esc(S.set.emp||"")}"></div><div><label>نوع الخدمة</label><select id="hp"><option value="">—</option><option>مجانيه</option><option>مدفوعه</option></select></div></div>
  <label class="sw"><input type="checkbox" id="hs" checked> تحديث المرحلة بنفس النوع (إن وُجدت)</label><button class="btn2 p" data-act="hadd" data-p="${l.p}" style="margin-top:6px">إضافة للسجل</button>
- ${h.map(x=>`<div class="li"><div><b>${esc(x.d)}</b> · ${esc(LT[x.t]||x.t)}${x.tp?` <span class="note">(${esc((S.templates.find(t=>t.id==x.tp)||{}).ti||"")})</span>`:""}${x.o?`<div class="note">${esc(x.o)}</div>`:""}</div><button class="btn2" data-act="hedit" data-p="${l.p}" data-i="${l.h.indexOf(x)}" aria-label="تعديل">✎</button> <button class="btn2 d" data-act="hdel" data-p="${l.p}" data-i="${l.h.indexOf(x)}" aria-label="حذف">✕</button></div>`).join("")||`<div class="note" style="margin-top:8px">لا يوجد تواصل مسجل بعد.</div>`}`}
+ ${h.map(x=>`<div class="li"><div><b>${esc(x.d)}</b> · ${esc(LT[x.t]||x.t)}${x.tp?` <span class="note">(${esc((S.templates.find(t=>t.id==x.tp)||{}).ti||"")})</span>`:""}${x.o?`<div class="note">${esc(x.o)}</div>`:""}${x.why||x.sum||x.te||x.dur||x.emp||x.pay?`<div class="note">${esc([x.why,x.sum,x.tm&&x.te?x.tm+" - "+x.te:"",x.dur,x.emp,x.pay].filter(Boolean).join(" · "))}</div>`:""}</div><button class="btn2" data-act="hedit" data-p="${l.p}" data-i="${l.h.indexOf(x)}" aria-label="تعديل">✎</button> <button class="btn2 d" data-act="hdel" data-p="${l.p}" data-i="${l.h.indexOf(x)}" aria-label="حذف">✕</button></div>`).join("")||`<div class="note" style="margin-top:8px">لا يوجد تواصل مسجل بعد.</div>`}`}
 function sAdd(){return `<h3><span>إضافة أرقام</span><button class="btn2" data-act="close">إغلاق</button></h3>
  <label>ألصق أرقامًا: رقم في كل سطر مع الاسم قبله أو بعده، أو صفوفًا منسوخة من إكسيل (الاسم، الهاتف، العنوان، الملاحظات)</label><div class="row" style="margin:4px 0"><button class="btn2" data-act="clip">📋 لصق من الحافظة</button></div><textarea id="bulk" placeholder="مطعم النور 0100 123 4567&#10;+973 3600 0000">${esc(ui.prefill||"")}</textarea>
  <div class="row"><div><label>نوع الجهة</label>${so('id="ak"',KO(),"","غير محدد")}</div><div><label>البرنامج</label>${so('id="ag"',PO(),"","غير محدد")}</div></div>
@@ -774,7 +795,7 @@ function sImp(){const I=ui.imp,rows=I.rows,off=I.hdr?1:0,data=rows.slice(off),pv
 function render(keepFocus){const v={today:vToday,home:vHome,send:vSend,contacts:vContacts,tpl:vTpl,find:vFind,set:vSet}[ui.tab]||vHome;
  const dueN=S.leads.filter(isFu).length+subDue().length+trDue().length+obStuck().length;
  $("#app").innerHTML=v()+`<div class="nav">${NAV.map(([k,i,t])=>`<button data-act="tab" data-k="${k}" class="${ui.tab==k?"on":""}"><b>${i}</b>${t}${k=="today"&&dueN?`<i>${dueN}</i>`:""}</button>`).join("")}</div>`;
- const sh=ui.sheet;$("#sheet").innerHTML=sh?`<div class="ov" data-act="ovclose"><div class="sheet">${sh.t=="nts"?sNts():sh.t=="imp2"?sImp2():sh.t=="ocr"?sOcr():sh.t=="dup"?sDup():sh.t=="idle"?sIdle():sh.t=="dclose"?sClose():sh.t=="rpt"?sRpt():sh.t=="mv"?sMv():sh.t=="lead"?sLead():sh.t=="add"?sAdd():sImp()}</div></div>`:""}
+ const sh=ui.sheet;$("#sheet").innerHTML=sh?`<div class="ov" data-act="ovclose"><div class="sheet">${sh.t=="nts"?sNts():sh.t=="imp2"?sImp2():sh.t=="mrg"?sMrg():sh.t=="ocr"?sOcr():sh.t=="dup"?sDup():sh.t=="idle"?sIdle():sh.t=="dclose"?sClose():sh.t=="rpt"?sRpt():sh.t=="mv"?sMv():sh.t=="lead"?sLead():sh.t=="add"?sAdd():sImp()}</div></div>`:""}
 function go(t){ui.tab=t;ui.note="";ui.more=100;render();window.scrollTo(0,0)}
 
 function sMv(){const m=ui.sheet,isS=m.kind=="s",n=isS?S.leads.filter(l=>l.s==m.k).length:STG().filter(x=>x.g==m.k).length,nm=isS?sn(m.k):(GN[m.k]||m.k);
@@ -789,11 +810,14 @@ function sRpt(){const r=ui.rp,[a,b]=rptRange(r),n=rptRows(r).length,sl=(k,items,
  ${r.per=="custom"?`<div class="row"><div><label>من</label><input type="date" data-rp="from" value="${esc(r.from)}"></div><div><label>إلى</label><input type="date" data-rp="to" value="${esc(r.to)}"></div></div>`:`<div class="note">${a} إلى ${b}</div>`}
  <div class="row"><div><label>النوع</label>${sl("k",KO(),"الكل")}</div><div><label>الدولة</label>${sl("c",CC.map(c=>[c,cn(c)]),"الكل")}</div></div>
  <div class="row"><div><label>الخط</label>${sl("ln",line,"الكل")}</div><div><label>المرحلة الحالية</label><select data-rp="st">${stOpts(r.st,"الكل")}</select></div></div>
+ <label>شكل الملف</label>${sl("lay",[["log","سجل الدعم (13 عمودًا بترتيب ملفك)"],["old","التقرير المفصّل (القديم)"]])}
  <label>القالب</label>${sl("tp",S.templates.map(t=>[t.id,t.ti]),"الكل")}
  <label class="sw"><input type="checkbox" data-rp="uniq" ${r.uniq?"checked":""}> صف واحد لكل جهة (آخر تواصل مع العدد)</label>
  <label class="sw"><input type="checkbox" data-rp="all" ${r.all?"checked":""}> تضمين كل أنواع سجل التواصل (مكالمة، ميتنج...) وليس الرسائل فقط</label>
  <label>الصيغة</label>${sl("fmt",[["xlsx","Excel (xlsx، من اليمين لليسار)"],["csv","CSV"]])}
  <div class="okbox" style="margin:10px 0">${n} ${r.uniq?"جهة":"سجل تواصل"} في التقرير</div>
+ <b style="font-size:13px">معاينة الجدول</b>${(()=>{const R=rptRows(r),H=rptHd(r),M=100;return R.length?`<div style="overflow:auto;max-height:260px;border:1px solid var(--line,#ddd);border-radius:8px;margin:4px 0;-webkit-user-select:text;user-select:text"><table dir="rtl" style="border-collapse:collapse;font-size:11px;white-space:nowrap"><thead><tr>${H.map(x=>`<th style="position:sticky;top:0;background:#cfe9dd;color:#143;padding:4px 6px;border:1px solid #bbb">${esc(x)}</th>`).join("")}</tr></thead><tbody>${R.slice(0,M).map(x=>`<tr>${x.map(v=>`<td style="padding:3px 6px;border:1px solid #ddd">${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${R.length>M?`<div class="note">المعروض أول ${M} صف من ${R.length}. النسخ والتنزيل يشملان الكل.</div>`:""}`:`<div class="note">لا توجد صفوف في هذه الفترة.</div>`})()}
+ <button class="btn2 p" data-act="rpcopy" ${n?"":"disabled"} style="margin-top:4px">📋 نسخ الجدول (للصق في Google Sheets أو Excel)</button>
  <div class="row"><button class="btn2 p" data-act="rpdl" ${n?"":"disabled"}>⬇️ تنزيل</button><button class="btn2" data-act="rpsh" ${n?"":"disabled"}>📤 مشاركة</button></div>`}
 
 const dTxt=(d,w)=>{const n=dDiff(d,today());return n<0?w+" منذ "+(-n)+" يوم":n==0?w+" اليوم":w+" بعد "+n+" يوم"};
@@ -866,6 +890,13 @@ function sNts(){const N=ui.nts||(ui.nts={q:"",t:""}),q=nq(N.q).trim();
  <input id="ntq" type="search" value="${esc(N.q)}" placeholder="بحث في النص أو اسم العميل أو رقمه">
  <div class="chips" style="margin:8px 0"><button class="chip ${!N.t?"on":""}" data-act="ntf" data-k="">الكل</button>${Object.entries(NT).map(([k,v])=>`<button class="chip ${N.t==k?"on":""}" data-act="ntf" data-k="${k}">${v}</button>`).join("")}</div>
  ${A.slice(0,100).map(({l,x})=>`<div class="li" style="align-items:flex-start"><div style="flex:1"><b data-act="openlead" data-p="${l.p}" style="cursor:pointer">${ttl(l)}</b> <span class="note">${esc(x.d)} · ${esc(NT[x.t]||x.t)}</span><div style="white-space:pre-wrap">${esc(x.x)}</div></div></div>`).join("")||`<div class="note">لا توجد ملاحظات بهذه المعايير.</div>`}${A.length>100?`<div class="note">يُعرض أول ١٠٠.</div>`:""}`}
+
+function sMrg(){const p=ui.sheet.p,l=S.leads.find(x=>x.p==p);if(!l)return"";const q=nq(ui.mq||"").trim(),tk=q.split(/\s+/).filter(Boolean),dg=q.replace(/\D/g,"");
+ const M=S.leads.filter(x=>x.p!=p&&(!q||tk.every(w=>nq([x.n,x.a,x.o].join(" ")).includes(w))||(dg.length>=2&&(phoneMatch(x,q)||(x.xp||[]).some(y=>phoneMatch({p:y.p,c:y.c||x.c},q)))))).sort((a,b)=>(b.n?1:0)-(a.n?1:0)).slice(0,30);
+ return `<h3><span>دمج في جهة موجودة</span><button class="btn2" data-act="mrgback" data-p="${p}">رجوع</button></h3>
+ <div class="note">الرقم <bdi dir="ltr">+${esc(l.p)}</bdi> سيُضاف كرقم إضافي للجهة التي تختارها، وينتقل سجل تواصله وملاحظاته إليها، وتُحذف هذه الجهة المنفصلة.</div>
+ <input id="mq" placeholder="ابحث بالاسم أو الرقم" value="${esc(ui.mq||"")}" style="margin:6px 0">
+ ${M.map(x=>`<div class="li" style="align-items:center"><div style="flex:1"><b>${esc(x.n||"بدون اسم")}</b><div class="note"><bdi dir="ltr">+${esc(x.p)}</bdi>${(x.xp||[]).length?" · +"+(x.xp||[]).length+" أرقام":""}</div></div><button class="btn2 p" data-act="mrgdo" data-p="${p}" data-k="${x.p}">دمج هنا</button></div>`).join("")||`<div class="note">لا توجد نتائج.</div>`}`}
 // ---------- share (outgoing + incoming)
 function copyText(t){if(!t.trim()){toast("لا يوجد نص للنسخ");return}
  const fb=()=>{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;top:0;opacity:0";document.body.appendChild(a);a.focus();a.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();toast(ok?"تم نسخ الرسالة":"تعذّر النسخ، حدّد النص وانسخه يدويًا");return ok};
@@ -901,6 +932,7 @@ function pickFile(accept,cb){const i=document.createElement("input");i.type="fil
 async function takeSheet(f){try{const rows=await readFile(f);if(!rows.length){toast("الملف فارغ");return}startImport(rows,f.name);render()}catch(e){toast(e.message||"تعذرت قراءة الملف")}}
 document.addEventListener("input",e=>{const t=e.target;if(t.id=="msg")ui.draft=t.value;
  else if(t.id=="ntq"){ui.nts.q=t.value;const c=t.selectionStart;render();const s=$("#ntq");s.focus();s.setSelectionRange(c,c)}
+ else if(t.id=="mq"){ui.mq=t.value;const c=t.selectionStart;render();const s=$("#mq");s.focus();s.setSelectionRange(c,c)}
  else if(t.id=="sq"){ui.sq=t.value;const c=t.selectionStart;render();const s=$("#sq");s.focus();s.setSelectionRange(c,c)}});
 async function ocrRun(files){const O=ui.ocr||(ui.ocr={rows:[],ln:curLn().n||"",k:"lp",g:"",fu:1});if(!files.length)return;O.busy=1;O.err=0;O.res="";O.msg="جارٍ تحميل القراءة الضوئية…";render();
  try{for(let i=0;i<files.length;i++){const f=files[i];O.msg="قراءة اللقطة "+(i+1)+" من "+files.length+"…";render();
@@ -954,6 +986,7 @@ document.addEventListener("click",e=>{const ov=e.target.closest(".ov");if(ov&&e.
   const nx=STG().some(y=>y.k==ADV[l.s])?ADV[l.s]:"";if(nx){setS(p,nx);if(+S.set.auto>0&&nx!="fu3")l.f=iso(new Date(Date.now()+S.set.auto*864e5))}
   ui.focus="";ui.qtSel=null;save();render()}
  else if(a=="rpt"){ui.sheet={t:"rpt"};ui.rp=ui.rp||{per:"week",from:today(),to:today(),k:"",c:"",ln:"",st:"",tp:"",all:0,uniq:0,fmt:"xlsx"};render()}
+ else if(a=="rpcopy"){const t=rptTsv(ui.rp),ok=()=>toast("تم نسخ الجدول، ألصقه في الشيت");try{navigator.clipboard.writeText(t).then(ok).catch(()=>{const x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();try{document.execCommand("copy");ok()}catch(y){toast("تعذّر النسخ")}x.remove()})}catch(z){const x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();try{document.execCommand("copy");ok()}catch(y){toast("تعذّر النسخ")}x.remove()}}
  else if(a=="rpdl"||a=="rpsh"){if(!window.XLSX&&ui.rp.fmt!="csv"){toast("مكتبة إكسيل غير محمّلة، اختر CSV");return}const f=rptFile(ui.rp);if(!f.n){toast("لا توجد جهات تطابق هذه الفلاتر");return}
   if(a=="rpsh")shareData(f.data,f.fn,f.mt,"تقرير التواصل");else{const u=URL.createObjectURL(new Blob([f.data],{type:f.mt})),z=document.createElement("a");z.href=u;z.download=f.fn;document.body.appendChild(z);z.click();z.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast("تم تجهيز "+f.fn)}}
  else if(a=="copy"){copyText(($("#msg")||{}).value||"")}
@@ -1020,7 +1053,17 @@ document.addEventListener("click",e=>{const ov=e.target.closest(".ov");if(ov&&e.
  else if(a=="idoit"){const I=ui.imp;I.res=addRows(I.rows.slice(I.hdr?1:0),I.map,I.k,I.g,I.cc,I.st);render()}
  else if(a=="fadd"){const cc=S.set.fd.c,r=add($("#fpaste").value,$("#fk").value,$("#fg").value,cc);ui.note=addMsg(r);render()}
  else if(a=="gsearch"){const q=encodeURIComponent(b.dataset.q);window.open(b.dataset.t=="m"?"https://www.google.com/maps/search/"+q:"https://www.google.com/search?q="+q,"_blank","noopener")}
- else if(a=="hadd"){const l=L1(p),t=$("#ht").value,d=$("#hd").value||today();if(l){lg(l,t,$("#ho").value.trim(),d);if($("#hs").checked&&STG().some(x=>x.k==t)){setS(p,t);if(t=="sent")l.l=d}save()}render()}
+ else if(a=="nmsave"){const l=L1(p),v=($("#nmq")||{}).value.trim();if(l&&v){l.n=v;l.u=Date.now();save()}else toast("اكتب الاسم أولًا");render()}
+ else if(a=="mrgopen"){ui.mq="";ui.sheet={t:"mrg",p};render()}
+ else if(a=="mrgback"){ui.sheet={t:"lead",p};render()}
+ else if(a=="mrgdo"){const k=b.dataset.k,K=L1(k),D=L1(p);if(K&&D&&K!==D&&confirm("دمج +"+D.p+" في «"+ttlTxt(K)+"»؟ يُضاف كرقم إضافي ويُحذف السجل المنفصل بعد نقل سجله.")){D.xp=(D.xp||[]).map(y=>({...y}));const lb=D.n?D.n:"";mergeLeads(k,[p]);const x=(K.xp||[]).find(y=>y.p==p);if(x&&lb&&!x.lb)x.lb=lb;K.u=Date.now();save();ui.sheet={t:"lead",p:k};toast("تم الدمج")}render()}
+ else if(a=="xpadd"){const l=L1(p),raw=$("#xpn").value.trim(),n=norm(raw,S.set.cc);if(!l)return;if(!n.ok){toast("رقم غير صالح");return}
+  const ex=S.leads.find(x=>hasP(x,n.phone));if(ex){toast(ex===l?"الرقم موجود لهذا العميل":"الرقم مسجل عند: "+ttlTxt(ex));return}
+  if(blk(n.phone)){toast("هذا الرقم في قائمة عدم الإرسال");return}
+  (l.xp=l.xp||[]).push({p:n.phone,c:n.country||"",lb:$("#xpl").value.trim()});l.u=Date.now();save();render()}
+ else if(a=="xpdel"){const l=L1(p),i=+b.dataset.i;if(l&&l.xp&&l.xp[i]&&confirm("حذف هذا الرقم الإضافي؟")){l.xp.splice(i,1);if(!l.xp.length)delete l.xp;l.u=Date.now();save()}render()}
+ else if(a=="xpmain"){const l=L1(p),i=+b.dataset.i,x=l&&l.xp&&l.xp[i];if(x&&!blk(x.p)&&confirm("جعل +"+x.p+" هو الرقم الأساسي؟ سيصبح الرقم الحالي رقمًا إضافيًا.")){const old={p:l.p,c:l.c||"",lb:x.lb||""};l.xp[i]=old;l.p=x.p;if(x.c)l.c=x.c;const nn=norm("+"+x.p,S.set.cc);if(nn.ok){l.t=nn.type||l.t}l.u=Date.now();ui.sheet.p=l.p;save()}else if(x&&blk(x.p))toast("هذا الرقم في قائمة عدم الإرسال");render()}
+ else if(a=="hadd"){const l=L1(p),t=$("#ht").value,d=$("#hd").value||today();if(l){lg(l,t,$("#ho").value.trim(),d);{const h=l.h[l.h.length-1],g=id=>($(id)?$(id).value.trim():"");if(g("#hw"))h.why=g("#hw");if(g("#hm"))h.sum=g("#hm");if(g("#he"))h.emp=g("#he");if(g("#hp"))h.pay=g("#hp");if(g("#htm"))h.tm=g("#htm");if(g("#hte"))h.te=g("#hte")}if($("#hs").checked&&STG().some(x=>x.k==t)){setS(p,t);if(t=="sent")l.l=d}save()}render()}
  else if(a=="hdel"){const l=L1(p);if(l&&l.h){l.h.splice(+b.dataset.i,1);l.u=Date.now();save()}render()}
  else if(a=="del"){if(confirm("حذف هذه الجهة؟ (رقمها لن يُحظر ما لم تكن في قائمة عدم الإرسال)")){S.leads=S.leads.filter(x=>x.p!=p);ui.sheet=null;save()}render()}
  else if(a=="ladd"){S.set.lines.push({n:"خط جديد",cc:""});save();render()}
@@ -1031,7 +1074,7 @@ document.addEventListener("click",e=>{const ov=e.target.closest(".ov");if(ov&&e.
  else if(a=="gadd"){const n=$("#ngn").value.trim();if(n){S.set.grp.push({k:"g_"+tid(),n});syncGN();save()}render()}
  else if(a=="lgadd"){const k=$("#nlk").value.trim().toLowerCase().replace(/[^a-z0-9-]/g,""),n=$("#nln").value.trim();if(k&&n&&!S.set.lg[k]){S.set.lg[k]=n;S.set.lgdel=(S.set.lgdel||[]).filter(x=>x!=k);syncLG();save()}else toast("أدخل رمزًا جديدًا واسمًا");render()}
  else if(a=="lgdel"){const k=b.dataset.k;if(confirm("حذف اللغة «"+lgName(k)+"»؟ الجهات والقوالب عليها تصير «تلقائي».")){delete S.set.lg[k];(S.set.lgdel=S.set.lgdel||[]).push(k);S.leads.forEach(l=>{if(l.lang==k){l.lang="";l.u=Date.now()}});S.templates.forEach(t=>{if(t.lang==k){t.lang="";t.u=Date.now()}});Object.keys(S.set.cl).forEach(c=>{if(S.set.cl[c]==k)S.set.cl[c]=""});syncLG();save()}render()}
- else if(a=="hedit"){const l=L1(p),h=l&&l.h&&l.h[+b.dataset.i];if(h){const v=prompt("تعديل الملاحظة",h.o||"");if(v!==null){h.o=v.trim();const d2=prompt("التاريخ (YYYY-MM-DD)",h.d);if(d2&&/^\d{4}-\d{2}-\d{2}$/.test(d2.trim()))h.d=d2.trim();l.u=Date.now();save()}}render()}
+ else if(a=="hedit"){const l=L1(p),h=l&&l.h&&l.h[+b.dataset.i];if(h){const v=prompt("تعديل الملاحظة",h.o||"");if(v!==null){h.o=v.trim();{const w=prompt("سبب التواصل",h.why||"");if(w!==null)h.why=w.trim();const m=prompt("ملخص محادثة العميل",h.sum||"");if(m!==null)h.sum=m.trim();const te=prompt("وقت الانتهاء (مثل 14:10، أو فارغ)",h.te||"");if(te!==null)h.te=te.trim();const em=prompt("الموظف",h.emp||"");if(em!==null)h.emp=em.trim();const py=prompt("نوع الخدمة (مجانيه / مدفوعه أو اتركه فارغًا)",h.pay||"");if(py!==null)h.pay=py.trim();for(const k of["why","sum","te","emp","pay"])if(!h[k])delete h[k]}const d2=prompt("التاريخ (YYYY-MM-DD)",h.d);if(d2&&/^\d{4}-\d{2}-\d{2}$/.test(d2.trim()))h.d=d2.trim();l.u=Date.now();save()}}render()}
  else if(a=="sadd"){const n=$("#nsn").value.trim();if(n){let k="c_"+tid();STG().push({k,n,g:$("#nsg").value,r:0,p:0,x:0});save()}render()}
  else if(a=="bladd"){const n=norm($("#blin").value);if(n.ok){if(!blk(n.phone))S.set.bl.push(n.phone);const l=L1(n.phone);if(l){l.s="dnc";l.u=Date.now()}save();ui.note="تمت إضافة الرقم لقائمة عدم الإرسال"}else ui.note="رقم غير صالح";render()}
  else if(a=="unb"){if(confirm("إلغاء الحظر عن هذا الرقم؟")){S.set.bl=S.set.bl.filter(x=>x!=p);const l=L1(p);if(l&&l.s=="dnc"){l.s="new";l.u=Date.now()}save()}render()}
